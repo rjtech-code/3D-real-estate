@@ -44,7 +44,9 @@ export function ScenePreview({ scene, selected, onSelect, previewOnly=false }) {
     for(const child of [...world.children]) if(child.userData.generated){world.remove(child);child.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose?.();});}
     clickable.length=0;
     const b=scene.building, env=scene.environment, maxFloors=Math.max(1,Math.min(40,Number(b.floors)||1)), floorH=Math.max(2.4,Math.min(5,Number(b.floorHeight)||3.2));
-    const root=new THREE.Group();root.userData.generated=true;root.rotation.y=(Number(b.rotation)||0)*Math.PI/180;world.add(root);\n    const envRoot=new THREE.Group();envRoot.userData.generated=true;world.add(envRoot);\n    const groundColor=env.ground==='sand'?'#c8b58f':env.ground==='stone'?'#858b87':'#aab9a7';ground.material.color.set(groundColor);ground.scale.set(Math.max(1,Number(env.radius||100)/130),1,Math.max(1,Number(env.radius||100)/130));
+    const root=new THREE.Group();root.userData.generated=true;root.rotation.y=(Number(b.rotation)||0)*Math.PI/180;world.add(root);
+    const envRoot=new THREE.Group();envRoot.userData.generated=true;world.add(envRoot);
+    const groundColor=env.ground==='sand'?'#c8b58f':env.ground==='stone'?'#858b87':'#aab9a7';ground.material.color.set(groundColor);ground.scale.set(Math.max(1,Number(env.radius||100)/130),1,Math.max(1,Number(env.radius||100)/130));
     addBox(root,0,-.05,0,b.width,.3,b.depth,'#777f7a');
     for(let f=0;f<maxFloors;f++){
       const y=f*floorH+.2;
@@ -53,14 +55,17 @@ export function ScenePreview({ scene, selected, onSelect, previewOnly=false }) {
       addBox(root,-b.width/2,y+floorH*.52,0,.18,floorH*.92,b.depth,b.exteriorColor||'#d9d3c7');
       addBox(root,b.width/2,y+floorH*.52,0,.18,floorH*.92,b.depth,b.exteriorColor||'#d9d3c7');
       addBox(root,0,y+floorH*.52,b.depth/2,b.width,floorH*.92,.18,b.exteriorColor||'#d9d3c7');
-      const floorData=scene.floors.find(x=>Number(x.number)===f+1);\n      const windowCount=Math.max(3,Math.floor(b.width/3));for(let wi=0;wi<windowCount;wi++){const wx=-b.width/2+(wi+1)*b.width/(windowCount+1);addBox(root,wx,y+floorH*.57,-b.depth/2-.105,1.05,1.15,.045,'#8aa9a8',.82);addBox(root,wx,y+floorH*.57,b.depth/2+.105,1.05,1.15,.045,'#8aa9a8',.82);}
+      const floorData=scene.floors.find(x=>Number(x.number)===f+1);
+      const windowCount=Math.max(3,Math.floor(b.width/3));for(let wi=0;wi<windowCount;wi++){const wx=-b.width/2+(wi+1)*b.width/(windowCount+1);addBox(root,wx,y+floorH*.57,-b.depth/2-.105,1.05,1.15,.045,'#8aa9a8',.82);addBox(root,wx,y+floorH*.57,b.depth/2+.105,1.05,1.15,.045,'#8aa9a8',.82);}
       for(const unit of floorData?.units||[]){
         const ug=new THREE.Group();ug.position.set(unit.x||0,y+.25,unit.z||0);ug.rotation.y=(unit.rotation||0)*Math.PI/180;ug.userData.pick={type:'unit',floor:f+1,id:unit.id};root.add(ug);clickable.push(ug);
         const uw=Math.min(18,Math.max(5,(unit.width||b.width/2.3))),ud=Math.min(16,Math.max(5,(unit.depth||b.depth/2.2)));
-        addBox(ug,0,.04,0,uw,.08,ud,'#8e9e92');\n        if(selected?.mode==='unit'&&selected.floor===f+1&&selected.unitId===unit.id)root.add(new THREE.BoxHelper(ug,0xe4bd83));
+        addBox(ug,0,.04,0,uw,.08,ud,'#8e9e92');
+        if(selected?.mode==='unit'&&selected.floor===f+1&&selected.unitId===unit.id)root.add(new THREE.BoxHelper(ug,0xe4bd83));
         for(const room of unit.rooms||[]){
           const rg=new THREE.Group();rg.position.set(room.x||0,.12,room.z||0);rg.rotation.y=(room.rotation||0)*Math.PI/180;rg.userData.pick={type:'room',floor:f+1,unitId:unit.id,id:room.id};ug.add(rg);clickable.push(rg);
-          addBox(rg,0,.03,0,room.width||3,.06,room.depth||3,'#c9c1b4');\n          if(selected?.mode==='room'&&selected.floor===f+1&&selected.unitId===unit.id&&selected.roomId===room.id)root.add(new THREE.BoxHelper(rg,0xe4bd83));
+          addBox(rg,0,.03,0,room.width||3,.06,room.depth||3,'#c9c1b4');
+          if(selected?.mode==='room'&&selected.floor===f+1&&selected.unitId===unit.id&&selected.roomId===room.id)root.add(new THREE.BoxHelper(rg,0xe4bd83));
           const wall='#d8d5ca',h=2.55,w=room.width||3,d=room.depth||3;
           addBox(rg,0,h/2,-d/2,w,h,.10,wall);addBox(rg,0,h/2,d/2,w,h,.10,wall);addBox(rg,-w/2,h/2,0,.10,h,d,wall);addBox(rg,w/2,h/2,0,.10,h,d,wall);
           for(const good of room.goods||[]){
@@ -69,13 +74,15 @@ export function ScenePreview({ scene, selected, onSelect, previewOnly=false }) {
             const gg=new THREE.Group();gg.position.set(good.x||0,.13,good.z||0);gg.rotation.y=(good.rotation||0)*Math.PI/180;gg.userData.pick={type:'good',floor:f+1,unitId:unit.id,roomId:room.id,id:good.id};rg.add(gg);clickable.push(gg);
             if(catalog.modelUrl){new GLTFLoader().load(catalog.modelUrl,gltf=>{gg.add(gltf.scene);gltf.scene.scale.setScalar(Math.min(3,Math.max(.2,gw/2)));},undefined,()=>addBox(gg,0,.4,0,gw,.8,gd,mat));}
             else addBox(gg,0,.42,0,gw,.84,gd,mat);
-            if(selected?.mode==='good'&&selected.floor===f+1&&selected.unitId===unit.id&&selected.roomId===room.id&&selected.goodId===good.id)root.add(new THREE.BoxHelper(gg,0xe4bd83));\n            addBox(gg,0,.88,0,.16,.08,.16,'#d7bd91');
+            if(selected?.mode==='good'&&selected.floor===f+1&&selected.unitId===unit.id&&selected.roomId===room.id&&selected.goodId===good.id)root.add(new THREE.BoxHelper(gg,0xe4bd83));
+            addBox(gg,0,.88,0,.16,.08,.16,'#d7bd91');
           }
         }
       }
     }
     if(env.road){const roadCount=Math.max(1,Math.min(8,Number(env.roadCount)||2)),roadWidth=Math.max(5,Math.min(20,Number(env.roadWidth)||8));for(let ri=0;ri<roadCount;ri++){const offset=(ri-(roadCount-1)/2)*18;const horizontal=ri%2===0;const rx=horizontal?0:offset,rz=horizontal?b.depth/2+9+offset:0;const rw=horizontal?env.radius*1.4:roadWidth,rd=horizontal?roadWidth:env.radius*1.4;addBox(envRoot,rx,-.1,rz,rw,.12,rd,'#555b5b');const markCount=Math.min(80,Math.floor(env.radius/8));for(let mi=0;mi<markCount;mi++){const along=-env.radius*.6+mi*8;addBox(envRoot,horizontal?along:rx,-.025,horizontal?rz:along,horizontal?.3:2.2,.025,horizontal?2.2:.3,'#eee3b8');}}}
-    if(env.pathways)addBox(envRoot,0,-.05,b.depth/2+3,b.width+10,.08,2.2,'#c5c1b5');\n    if(env.water)addBox(envRoot,b.width/2+12,-.03,-b.depth/2-8,14,.08,10,'#75aeb5');
+    if(env.pathways)addBox(envRoot,0,-.05,b.depth/2+3,b.width+10,.08,2.2,'#c5c1b5');
+    if(env.water)addBox(envRoot,b.width/2+12,-.03,-b.depth/2-8,14,.08,10,'#75aeb5');
     const treeCount=Math.min(100,Math.max(0,Number(env.trees)||0));for(let i=0;i<treeCount;i++){const angle=i*2.399,rad=Math.max(b.width,b.depth)*.75+(i%4)*2,x=Math.cos(angle)*rad,z=Math.sin(angle)*rad;const trunk=addBox(envRoot,x,1,z,.32,2,.32,'#72533c');addBox(envRoot,x,2.6,z,1.7,1.8,1.7,i%2?'#52785b':'#668565');}
     const lightCount=Math.min(80,Math.max(0,Number(env.streetLights)||0));for(let i=0;i<lightCount;i++){const side=i%4,offset=(Math.floor(i/4)-Math.floor(lightCount/8))*5,x=side===0?-b.width/2-6:side===1?b.width/2+6:offset,z=side===2?-b.depth/2-6:side===3?b.depth/2+6:offset;addBox(envRoot,x,2.5,z,.12,5,.12,'#343c3a');addBox(envRoot,x,5,z,.65,.12,.65,'#e6d3a1');}
     e.root=root;
@@ -88,7 +95,9 @@ export default export default function SceneStudio({ property, onClose, onUpdate
   const [floorNo,setFloorNo]=useState(1),[unitId,setUnitId]=useState('A-101'),[roomId,setRoomId]=useState('room-living-101'),[goodId,setGoodId]=useState(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[savedAt,setSavedAt]=useState('');
   const [newGood,setNewGood]=useState(''),[uploading,setUploading]=useState(false);
-  const [mode,setMode]=useState('building');\n  const [copyFloor,setCopyFloor]=useState(1);\n  useEffect(()=>{let live=true;fetch('/api/admin/assets').then(r=>r.ok?r.json():null).then(d=>{if(!live||!d?.assets)return;setScene(old=>{const known=new Set(old.goodsCatalog.map(x=>x.id));const shared=d.assets.filter(a=>!known.has(a.id)).map(a=>({id:a.id,name:a.name,category:a.category,kind:'custom',width:Number(a.width)||1.5,depth:Number(a.depth)||1.5,color:a.color||'#a58b70',modelUrl:a.model_url}));return shared.length?{...old,goodsCatalog:[...old.goodsCatalog,...shared]}:old;});}).catch(()=>{});return()=>{live=false;};},[]);
+  const [mode,setMode]=useState('building');
+  const [copyFloor,setCopyFloor]=useState(1);
+  useEffect(()=>{let live=true;fetch('/api/admin/assets').then(r=>r.ok?r.json():null).then(d=>{if(!live||!d?.assets)return;setScene(old=>{const known=new Set(old.goodsCatalog.map(x=>x.id));const shared=d.assets.filter(a=>!known.has(a.id)).map(a=>({id:a.id,name:a.name,category:a.category,kind:'custom',width:Number(a.width)||1.5,depth:Number(a.depth)||1.5,color:a.color||'#a58b70',modelUrl:a.model_url}));return shared.length?{...old,goodsCatalog:[...old.goodsCatalog,...shared]}:old;});}).catch(()=>{});return()=>{live=false;};},[]);
   const floor=scene.floors.find(f=>f.number===floorNo)||scene.floors[0];
   const unit=floor?.units.find(u=>u.id===unitId)||floor?.units[0];
   const room=unit?.rooms.find(r=>r.id===roomId)||unit?.rooms[0];
@@ -100,7 +109,9 @@ export default export default function SceneStudio({ property, onClose, onUpdate
   const updateGood=(fn)=>updateRoom(r=>{const g=r.goods.find(x=>x.id===good?.id);if(g)fn(g);});
   function addFloor(){if(scene.building.floors>=40)return;const number=scene.building.floors+1;update(s=>{s.building.floors=number;s.floors.push({number,name:`Floor ${number}`,units:[]});});setFloorNo(number);}
   function addUnit(){const id=`F${floorNo}-${String((floor?.units.length||0)+1).padStart(2,'0')}`;update(s=>{const f=s.floors.find(x=>x.number===floorNo);f.units.push({id,name:`Flat ${id}`,bhk:2,x:0,z:0,rotation:0,width:10,depth:8,rooms:[]});});setUnitId(id);setMode('unit');}
-  function duplicateUnit(){if(!unit)return;const id=\`F\${floorNo}-\${String((floor?.units.length||0)+1).padStart(2,'0')}\`;const copy=clone(unit);copy.id=id;copy.name=\`Copy of \${unit.name}\`;copy.x=(copy.x||0)+2;copy.rooms=copy.rooms.map(r=>({...r,id:makeId('room'),goods:r.goods.map(g=>({...g,id:makeId('good')}))}));update(s=>s.floors.find(x=>x.number===floorNo).units.push(copy));setUnitId(id);}\n  function copyToFloor(){if(!unit||copyFloor===floorNo)return;const id=\`F\${copyFloor}-\${String((scene.floors.find(f=>f.number===copyFloor)?.units.length||0)+1).padStart(2,'0')}\`;const copy=clone(unit);copy.id=id;copy.name=\`Copy of \${unit.name}\`;copy.rooms=copy.rooms.map(r=>({...r,id:makeId('room'),goods:r.goods.map(g=>({...g,id:makeId('good')}))}));update(s=>s.floors.find(x=>x.number===copyFloor).units.push(copy));notify(\`Flat copied to floor \${copyFloor}\`);}\n  function addRoom(){if(!unit)return;const name=ROOM_TYPES[(unit.rooms.length)%ROOM_TYPES.length],size=roomSize(name),id=makeId('room');updateUnit(u=>u.rooms.push({id,name,x:0,z:0,width:size.width,depth:size.depth,rotation:0,goods:[]}));setRoomId(id);setMode('room');}
+  function duplicateUnit(){if(!unit)return;const id=`F${floorNo}-${String((floor?.units.length||0)+1).padStart(2,'0')}`;const copy=clone(unit);copy.id=id;copy.name=`Copy of ${unit.name}`;copy.x=(copy.x||0)+2;copy.rooms=copy.rooms.map(r=>({...r,id:makeId('room'),goods:r.goods.map(g=>({...g,id:makeId('good')}))}));update(s=>s.floors.find(x=>x.number===floorNo).units.push(copy));setUnitId(id);}
+  function copyToFloor(){if(!unit||copyFloor===floorNo)return;const id=`F${copyFloor}-${String((scene.floors.find(f=>f.number===copyFloor)?.units.length||0)+1).padStart(2,'0')}`;const copy=clone(unit);copy.id=id;copy.name=`Copy of ${unit.name}`;copy.rooms=copy.rooms.map(r=>({...r,id:makeId('room'),goods:r.goods.map(g=>({...g,id:makeId('good')}))}));update(s=>s.floors.find(x=>x.number===copyFloor).units.push(copy));notify(`Flat copied to floor ${copyFloor}`);}
+  function addRoom(){if(!unit)return;const name=ROOM_TYPES[(unit.rooms.length)%ROOM_TYPES.length],size=roomSize(name),id=makeId('room');updateUnit(u=>u.rooms.push({id,name,x:0,z:0,width:size.width,depth:size.depth,rotation:0,goods:[]}));setRoomId(id);setMode('room');}
   function addGood(catalogId){if(!room)return;const item=scene.goodsCatalog.find(x=>x.id===catalogId);if(!item)return;const id=makeId('good');updateRoom(r=>r.goods.push({id,catalogId:item.id,name:item.name,x:0,z:0,rotation:0,color:item.color}));setGoodId(id);setMode('good');}
   function move(dx,dz){if(mode==='unit'&&unit)updateUnit(u=>{u.x=(u.x||0)+dx;u.z=(u.z||0)+dz;});else if(mode==='room'&&room)updateRoom(r=>{r.x=(r.x||0)+dx;r.z=(r.z||0)+dz;});else if(mode==='good'&&good)updateGood(g=>{g.x=(g.x||0)+dx;g.z=(g.z||0)+dz;});else update(s=>{s.building.rotation=(s.building.rotation||0)+(dx||dz)*15;});}
   function rotate(){if(mode==='unit'&&unit)updateUnit(u=>u.rotation=(u.rotation||0)+15);else if(mode==='room'&&room)updateRoom(r=>r.rotation=(r.rotation||0)+15);else if(mode==='good'&&good)updateGood(g=>g.rotation=(g.rotation||0)+15);else update(s=>s.building.rotation=(s.building.rotation||0)+15);}
