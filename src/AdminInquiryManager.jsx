@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RefreshCw, MessageSquare, CalendarDays, CheckCircle2 } from 'lucide-react';
+import { RefreshCw, MessageSquare, CalendarDays } from 'lucide-react';
 
 export default function AdminInquiryManager() {
   const [items,setItems]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
