@@ -1,13 +1,13 @@
-import { db } from '../_lib/db.js';
-import { requireUser } from '../_lib/auth.js';
-import { json, method, safeError, text } from '../_lib/http.js';
+import { db } from '../../server/db.js';
+import { requireUser, session } from '../../server/auth.js';
+import { json, method, safeError, text } from '../../server/http.js';
 
 export default async function handler(req, res) {
   try {
     const id = text(req.query?.id, 80);
     if (!id) return json(res, 400, { error: 'Property id is required.' });
     if (req.method === 'GET') {
-      const user = (req.headers.cookie || '').includes('vg_session=') ? requireUser(req, res, false) : null;
+      const user = session(req);
       const admin = user?.role === 'admin';
       const rows = await db(`properties?select=*&id=eq.${encodeURIComponent(id)}${admin ? '' : '&status=eq.published'}&limit=1`);
       return rows.length ? json(res, 200, { property: rows[0] }) : json(res, 404, { error: 'Property not found.' });
