@@ -4,7 +4,7 @@ import { json, method, safeError, text } from '../../../server/http.js';
 
 export default async function handler(req,res){
   try{
-    const user=requireUser(req,res,true);if(!user)return;
+    const user=await requireUser(req,res,true);if(!user)return;
     if(req.method==='GET'){
       const rows=await db('asset_library?select=*&order=created_at.desc');
       return json(res,200,{assets:rows});
