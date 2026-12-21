@@ -1,6 +1,6 @@
 import { db } from '../server/db.js';
 import { json, method, safeError, text } from '../server/http.js';
-import { session } from '../server/auth.js';
+import { currentUser } from '../server/auth.js';
 
 export default async function handler(req, res) {
   if (!method(req, res, ['POST'])) return;
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     }
     const property = await db(`properties?select=id&id=eq.${encodeURIComponent(propertyId)}&status=eq.published&limit=1`);
     if (!property.length) return json(res, 404, { error: 'This property is not available for inquiries.' });
-    const user = session(req);
+    const user = await currentUser(req);
     const rows = await db('inquiries', { method: 'POST', body: JSON.stringify([{
       user_id: user?.id || null, property_id: propertyId, name, email, phone, message,
       request_type: ['site_visit','callback','purchase'].includes(body.request_type) ? body.request_type : 'callback',
