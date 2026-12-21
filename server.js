@@ -37,7 +37,7 @@ const server=http.createServer(async(req,res)=>{
     if(route){
       req.query=Object.fromEntries(url.searchParams.entries());
       if(route.param)req.query[route.param]=decodeURIComponent(route.match[1]);
-      if(req.method!=='GET'&&req.method!=='HEAD'&&req.url.includes('/upload?'))return await route.handler(req,res);
+      if(req.method==='PUT'&&url.pathname==='/api/admin/assets/upload')return await route.handler(req,res);
       if(req.method!=='GET'&&req.method!=='HEAD'){
         let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>2*1024*1024){res.writeHead(413);return res.end('Request body too large');}}
         req.body=raw?JSON.parse(raw):{};
@@ -46,9 +46,9 @@ const server=http.createServer(async(req,res)=>{
     }
     if(url.pathname.startsWith('/api/'))return json(res,404,{error:'API route not found.'});
     const requested=decodeURIComponent(url.pathname);
-    const candidate=path.resolve(root,'dist',requested.replace(/^\/+/,'.'));
+    const candidate=path.resolve(root,'dist',requested.replace(/^\/+/,'')); 
     const dist=path.resolve(root,'dist');
-    let target=candidate.startsWith(dist)?candidate:path.join(dist,'index.html');
+    let target=candidate.startsWith(dist+path.sep)||candidate===dist?candidate:path.join(dist,'index.html');
     if(!fs.existsSync(target)||fs.statSync(target).isDirectory())target=path.join(dist,'index.html');
     res.setHeader('Content-Type',mime[path.extname(target)]||'application/octet-stream');
     fs.createReadStream(target).pipe(res);
