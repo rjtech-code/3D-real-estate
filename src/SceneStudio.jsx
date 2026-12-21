@@ -90,7 +90,7 @@ export function ScenePreview({ scene, selected, onSelect, previewOnly=false }) {
   return <div ref={host} className="scene-studio-canvas"/>;
 }
 
-export default export default function SceneStudio({ property, onClose, onUpdated, notify }) {
+export default function SceneStudio({ property, onClose, onUpdated, notify }) {
   const [scene,setScene]=useState(()=>normalizeScene(property.scene_config, property.category));
   const [floorNo,setFloorNo]=useState(1),[unitId,setUnitId]=useState('A-101'),[roomId,setRoomId]=useState('room-living-101'),[goodId,setGoodId]=useState(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[savedAt,setSavedAt]=useState('');
