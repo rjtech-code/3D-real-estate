@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     if (req.method === 'PATCH') {
       const allowed = ['name','slug','category','city','summary','status','featured','price_from','specs','scene_config','media'];
       const patch = Object.fromEntries(Object.entries(req.body || {}).filter(([key]) => allowed.includes(key)));
-      if ('name' in patch) patch.name = text(patch.name, 120);
+      if ('name' in patch) { patch.name = text(patch.name, 120); if (patch.name.length < 3) return json(res, 400, { error: 'Property name must be at least 3 characters.' }); }
       if ('summary' in patch) patch.summary = text(patch.summary, 500);
       if ('status' in patch && !['draft','published','archived'].includes(patch.status)) return json(res, 400, { error: 'Invalid property status.' });
       if ('slug' in patch) { patch.slug = text(patch.slug, 140).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-'); if (patch.slug.length < 3) return json(res, 400, { error: 'A valid property slug is required.' }); }
