@@ -33,7 +33,7 @@
 ## Known scope choices
 
 - The original 72-flat tower, its sample prices and demo leads remain conceptual/localStorage demonstration data. They are separate from the new database-backed property catalogue.
-- The new 3D editor stores procedural building/floor/flat/room layouts, reusable goods, rotations, placements and site environment settings. Imported GLB goods are stored in the shared admin asset library and can be reused in property scenes.
+- The new 3D editor stores procedural building/floor/flat/room layouts, reusable goods, rotations, placements and site environment settings. Admins can save flat/villa and room templates for reuse across properties. Imported GLB goods are stored in the shared admin asset library and can be reused in property scenes.
 - The property viewer is procedural Three.js geometry and GLB goods, not a full BIM/CAD authoring suite. Structural engineering, surveyed measurements, building-code validation, automatic floor-plan drafting and professional photorealistic rendering are not implemented.
 - Room and flat movement is currently controlled through position fields and directional controls; freehand drag-and-drop transform handles are not yet implemented.
 - Roads, pathways, ground, trees, water and street lights are generated procedurally from editor settings. Detailed road spline drawing, terrain sculpting and editable landscape meshes remain future enhancements.
