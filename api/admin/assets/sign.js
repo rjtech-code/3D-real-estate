@@ -5,7 +5,7 @@ import { json, method, safeError, text } from '../../../server/http.js';
 export default async function handler(req, res) {
   if (!method(req, res, ['POST'])) return;
   try {
-    const user = requireUser(req, res, true);
+    const user = await requireUser(req, res, true);
     if (!user) return;
     const base = process.env.SUPABASE_URL?.replace(/\/$/, '');
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
