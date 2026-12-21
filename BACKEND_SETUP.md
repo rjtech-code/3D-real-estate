@@ -34,14 +34,13 @@ The endpoint creates or promotes that email to the admin role and signs in the b
 - `POST /api/properties` — admin-only create.
 - `GET/POST /api/admin/assets` — administrator-only shared GLB goods library.
 - `POST /api/admin/assets/sign` — administrator-only signed upload URL for GLB models.
-- `GET/POST /api/admin/assets` — administrator-only shared GLB goods library.
-- `POST /api/admin/assets/sign` — administrator-only signed upload URL for GLB models.
+- `GET/POST /api/admin/templates` — administrator-only reusable flat, villa and room templates.
 - `GET/PATCH /api/properties/:id` — public published detail; admin edit/archive (records are not hard-deleted).
 - `GET/POST/DELETE /api/favorites` — signed-in buyer favourites.
 - `GET/PATCH /api/admin/inquiries` — administrator-only inquiry review and status updates.
 - `POST /api/inquiries` — guest or signed-in buyer inquiry.
 
-The administrator 3D editor stores building dimensions, floors, flats, room layouts, room and flat rotations, furniture placement, environment radius, roads, footpaths, trees, water features and street lights in `scene_config`. Flats can be duplicated and copied to another floor. The reusable goods library includes built-in furniture plus admin-imported GLB models. Uploaded models are stored in the public-read `property-assets` bucket; only signed upload URLs issued to admins can write. Buyers have no upload route.
+The administrator 3D editor stores building dimensions, floors, flats, room layouts, room and flat rotations, furniture placement, environment radius, roads, footpaths, trees, water features and street lights in `scene_config`. Flats can be duplicated, copied to another floor and saved as reusable templates across properties. Room layouts can also be saved and reused across properties. The reusable goods library includes built-in furniture plus admin-imported GLB models. Uploaded models are stored in the public-read `property-assets` bucket; only signed upload URLs issued to admins can write. Buyers have no upload route.
 
 ## Important deployment notes
 
