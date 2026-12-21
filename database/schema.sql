@@ -53,3 +53,9 @@ create table if not exists public.favorites (
 
 -- Admin APIs use the server-only service role key. Never expose that key to browser code.
 -- Buyers have no write API for properties, scene_config, media or the asset library.
+
+-- Deny direct browser access. Serverless functions use the service-role key, which bypasses RLS.
+alter table public.users enable row level security;
+alter table public.properties enable row level security;
+alter table public.inquiries enable row level security;
+alter table public.favorites enable row level security;
