@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { Plus, RefreshCw, Archive, Building2, PencilRuler, Eye } from 'lucide-react';
-import SceneStudio from './SceneStudio.jsx';
+const SceneStudio = lazy(() => import('./SceneStudio.jsx'));
 
 const blank = { name: '', slug: '', category: 'Apartment', city: 'Jaipur', summary: '', price_from: '', featured: false };
 const slugify = value => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -60,7 +60,7 @@ export default function PropertyManager({ notify }) {
     } catch (err) { setError(err.message); }
   }
 
-  if (editing) return <SceneStudio property={editing} onClose={() => { setEditing(null); load(); }} onUpdated={property => { setEditing(property); setItems(current => current.map(x => x.id === property.id ? property : x)); }} notify={notify}/>;
+  if (editing) return <Suspense fallback={<div className="studio-overlay"><p>Loading 3D editor…</p></div>}><SceneStudio property={editing} onClose={() => { setEditing(null); load(); }} onUpdated={property => { setEditing(property); setItems(current => current.map(x => x.id === property.id ? property : x)); }} notify={notify}/></Suspense>;
 
   return <section className="property-manager">
     <div className="table-tools">
