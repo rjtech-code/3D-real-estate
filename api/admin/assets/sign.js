@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     if (!response.ok) return json(res, response.status, { error: data.message || 'Could not create secure upload URL.' });
     const signedPath = data.signedURL || data.signedUrl;
     if (!signedPath || !data.token) return json(res, 502, { error: 'Storage did not return a signed upload URL.' });
-    const signedUrl = new URL(signedPath, `${base}/storage/v1`).toString();
+    const signedUrl = signedPath.startsWith('http') ? signedPath : `${base}/storage/v1${signedPath.startsWith('/') ? signedPath : '/' + signedPath}`;
     const url = new URL(signedUrl); url.searchParams.set('token', data.token);
     const publicUrl = `${base}/storage/v1/object/public/property-assets/${path.split('/').map(encodeURIComponent).join('/')}`;
     return json(res, 200, { signedUrl: url.toString(), publicUrl, path });
