@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Plus, Save, RotateCw, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Trash2, Upload, Building2, Layers, Sofa, TreePine, Eye, CheckCircle2, Copy, RefreshCw } from 'lucide-react';
+import { Plus, Save, RotateCw, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Trash2, Upload, Building2, Layers, Sofa, TreePine, Eye, CheckCircle2, Copy, Copy, RefreshCw } from 'lucide-react';
 import { normalizeScene, ROOM_TYPES, roomSize } from './sceneSchema.js';
 
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -353,6 +353,7 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
   const [mode, setMode] = useState('building');
   const [copyFloor, setCopyFloor] = useState(1);
   const [templates, setTemplates] = useState([]), [templateName, setTemplateName] = useState(''), [templateChoice, setTemplateChoice] = useState('');
+  const [roomTemplateName, setRoomTemplateName] = useState(''), [roomTemplateChoice, setRoomTemplateChoice] = useState('');
   const [listingStatus, setListingStatus] = useState(property.status || 'draft');
 
   useEffect(() => {
@@ -379,6 +380,8 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
   const unit = floor?.units.find(u => u.id === unitId) || floor?.units[0];
   const room = unit?.rooms.find(r => r.id === roomId) || unit?.rooms[0];
   const good = room?.goods.find(g => g.id === goodId);
+  const flatTemplates = templates.filter(t => t.template_type === 'flat' || t.template_type === 'villa');
+  const roomTemplates = templates.filter(t => t.template_type === 'room');
   const groupedGoods = useMemo(() => {
     const groups = {};
     for (const item of scene.goodsCatalog) (groups[item.category || 'Other'] ||= []).push(item);
@@ -390,6 +393,20 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
   const updateRoom = fn => update(s => { const f = s.floors.find(x => x.number === floorNo); const u = f?.units.find(x => x.id === unit?.id); const r = u?.rooms.find(x => x.id === room?.id); if (r) fn(r); });
   const updateGood = fn => updateRoom(r => { const g = r.goods.find(x => x.id === good?.id); if (g) fn(g); });
 
+  function snapshotRoom(value) {
+    return { ...clone(value), goods: (value.goods || []).map(g => ({ ...g, catalogSnapshot: scene.goodsCatalog.find(x => x.id === g.catalogId) || null })) };
+  }
+  function hydrateRoom(value, keepId = false) {
+    const copy = clone(value || {});
+    const goods = (copy.goods || []).map(g => {
+      const snapshot = g.catalogSnapshot;
+      const clean = { ...g, id: makeId('good') };
+      delete clean.catalogSnapshot;
+      if (snapshot && !scene.goodsCatalog.some(x => x.id === snapshot.id)) update(s => s.goodsCatalog.push(snapshot));
+      return clean;
+    });
+    return { ...copy, id: keepId ? copy.id : makeId('room'), goods };
+  }
   function addFloor() {
     if (scene.building.floors >= 40) return;
     const number = scene.building.floors + 1;
@@ -415,7 +432,7 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
     if (!saved || !floor) return;
     const layout = clone(saved.template_config || {});
     const id = 'F' + floorNo + '-' + String(floor.units.length + 1).padStart(2, '0');
-    const next = freshUnitIds({ ...layout, x: 0, z: 0, rotation: 0, width: Number(layout.width) || 12, depth: Number(layout.depth) || 14, bhk: Number(layout.bhk) || 2 }, id, saved.name);
+    const next = { ...layout, x: 0, z: 0, rotation: 0, width: Number(layout.width) || 12, depth: Number(layout.depth) || 14, bhk: Number(layout.bhk) || 2, rooms: (layout.rooms || []).map(r => hydrateRoom(r)) }; next.id = id; next.name = saved.name;
     update(s => s.floors.find(x => x.number === floorNo).units.push(next));
     setUnitId(id); setMode('unit'); notify(saved.name + ' added to floor ' + floorNo);
   }
@@ -424,7 +441,7 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
     const name = templateName.trim() || unit.name || (unit.bhk + ' BHK layout');
     setBusy(true); setError('');
     try {
-      const template_config = { bhk: unit.bhk, width: unit.width, depth: unit.depth, rooms: clone(unit.rooms || []) };
+      const template_config = { bhk: unit.bhk, width: unit.width, depth: unit.depth, rooms: (unit.rooms || []).map(snapshotRoom) };
       const template_type = details.category === 'Villa' ? 'villa' : 'flat';
       const response = await fetch('/api/admin/templates', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -434,6 +451,31 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
       if (!response.ok) throw new Error(data.error || 'Could not save layout template');
       setTemplates(current => [data.template, ...current]); setTemplateChoice(data.template.id); setTemplateName('');
       notify('Layout saved to shared template library');
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+  function applyRoomTemplate() {
+    const saved = roomTemplates.find(t => t.id === roomTemplateChoice);
+    if (!saved || !room) return;
+    const next = hydrateRoom(saved.template_config || {});
+    next.id = room.id;
+    updateRoom(current => Object.assign(current, next));
+    notify(saved.name + ' applied to room');
+  }
+  async function saveRoomTemplate() {
+    if (!room) return;
+    const name = roomTemplateName.trim() || room.name || 'Room layout';
+    setBusy(true); setError('');
+    try {
+      const response = await fetch('/api/admin/templates', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, template_type: 'room', template_config: snapshotRoom(room) })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not save room template');
+      setTemplates(current => [data.template, ...current]);
+      setRoomTemplateChoice(data.template.id); setRoomTemplateName('');
+      notify('Room saved to shared template library');
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
@@ -617,6 +659,12 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
             <label>Depth (m)<input type="number" min="1.5" max="25" step=".1" value={room.depth} onChange={e => updateRoom(r => { r.depth = +e.target.value; })}/></label>
             <label>Position X<input type="number" value={room.x || 0} onChange={e => updateRoom(r => { r.x = +e.target.value; })}/></label>
             <label>Position Z<input type="number" value={room.z || 0} onChange={e => updateRoom(r => { r.z = +e.target.value; })}/></label>
+            <div className="studio-template-tools">
+              <label>Reusable room templates<select value={roomTemplateChoice} onChange={e => setRoomTemplateChoice(e.target.value)}><option value="">Choose a saved room…</option>{roomTemplates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+              <button className="btn" disabled={!roomTemplateChoice} onClick={applyRoomTemplate}>Apply room template</button>
+              <label>Save room as<input value={roomTemplateName} onChange={e => setRoomTemplateName(e.target.value)} placeholder={room.name}/></label>
+              <button className="btn" disabled={busy} onClick={saveRoomTemplate}><Save size={14}/> Save reusable room</button>
+            </div>
             <div className="studio-actions"><button className="btn" onClick={() => move(-.25, 0)}><ArrowLeft size={14}/></button><button className="btn" onClick={() => move(.25, 0)}><ArrowRight size={14}/></button><button className="btn" onClick={() => move(0, -.25)}><ArrowUp size={14}/></button><button className="btn" onClick={() => move(0, .25)}><ArrowDown size={14}/></button><button className="btn" onClick={rotate}><RotateCw size={14}/></button><button className="btn danger" onClick={removeSelected}><Trash2 size={14}/></button></div>
           </>}
         </div>}
