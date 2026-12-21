@@ -407,6 +407,21 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
     });
     return { ...copy, id: keepId ? copy.id : makeId('room'), goods };
   }
+  function addToFloor(floorNumber, nextUnit) {
+    update(s => {
+      const target = s.floors.find(x => x.number === floorNumber);
+      if (!target) return;
+      const slot = target.units.length;
+      let x = 0, z = 0;
+      if (slot === 1) x = 7;
+      else if (slot >= 2) { const position = slot - 2; x = position % 2 === 0 ? -7 : 7; z = 18 + Math.floor(position / 2) * 22; }
+      nextUnit.x = x; nextUnit.z = z;
+      s.building.width = Math.max(Number(s.building.width) || 28, 28);
+      s.building.depth = Math.max(Number(s.building.depth) || 22, Math.abs(z) * 2 + (Number(nextUnit.depth) || 18) + 4);
+      target.units.push(nextUnit);
+    });
+    setFloorNo(floorNumber); setUnitId(nextUnit.id);
+  }
   function addFloor() {
     if (scene.building.floors >= 40) return;
     const number = scene.building.floors + 1;
@@ -416,11 +431,11 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
   function addUnit() {
     const id = 'F' + floorNo + '-' + String((floor?.units.length || 0) + 1).padStart(2, '0');
     const bhk = details.category === 'Villa' ? 3 : 2;
-    update(s => s.floors.find(x => x.number === floorNo).units.push({
+    addToFloor(floorNo, {
       id, name: (details.category === 'Villa' ? 'Villa ' : 'Flat ') + id, bhk, x: 0, z: 0, rotation: 0,
       width: 12, depth: bhk >= 3 ? 20 : 18, rooms: starterRooms(bhk)
-    }));
-    setUnitId(id); setMode('unit');
+    });
+    setMode('unit');
   }
   function freshUnitIds(copy, id, name) {
     copy.id = id; copy.name = name;
@@ -433,8 +448,8 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
     const layout = clone(saved.template_config || {});
     const id = 'F' + floorNo + '-' + String(floor.units.length + 1).padStart(2, '0');
     const next = { ...layout, x: 0, z: 0, rotation: 0, width: Number(layout.width) || 12, depth: Number(layout.depth) || 14, bhk: Number(layout.bhk) || 2, rooms: (layout.rooms || []).map(r => hydrateRoom(r)) }; next.id = id; next.name = saved.name;
-    update(s => s.floors.find(x => x.number === floorNo).units.push(next));
-    setUnitId(id); setMode('unit'); notify(saved.name + ' added to floor ' + floorNo);
+    addToFloor(floorNo, next);
+    setMode('unit'); notify(saved.name + ' added to floor ' + floorNo);
   }
   async function saveUnitTemplate() {
     if (!unit || !unit.rooms?.length) return;
@@ -484,8 +499,7 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
     const id = 'F' + floorNo + '-' + String((floor?.units.length || 0) + 1).padStart(2, '0');
     const copy = freshUnitIds(clone(unit), id, 'Copy of ' + unit.name);
     copy.x = (copy.x || 0) + 2;
-    update(s => s.floors.find(x => x.number === floorNo).units.push(copy));
-    setUnitId(id);
+    addToFloor(floorNo, copy);
   }
   function copyToFloor() {
     if (!unit || copyFloor === floorNo) return;
@@ -493,8 +507,7 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
     if (!target) return;
     const id = 'F' + copyFloor + '-' + String(target.units.length + 1).padStart(2, '0');
     const copy = freshUnitIds(clone(unit), id, 'Copy of ' + unit.name);
-    update(s => s.floors.find(x => x.number === copyFloor).units.push(copy));
-    setFloorNo(copyFloor); setUnitId(id); notify('Flat copied to floor ' + copyFloor);
+    addToFloor(copyFloor, copy); notify('Flat copied to floor ' + copyFloor);
   }
   function addRoom() {
     if (!unit) return;
