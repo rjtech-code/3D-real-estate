@@ -543,8 +543,8 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
   }
   function removeSelected() {
     if (mode === 'good' && good) updateRoom(r => { r.goods = r.goods.filter(x => x.id !== good.id); });
-    else if (mode === 'room' && room) updateUnit(u => { u.rooms = u.rooms.filter(x => x.id !== room.id); });
-    else if (mode === 'unit' && unit) update(s => { const f = s.floors.find(x => x.number === floorNo); f.units = f.units.filter(x => x.id !== unit.id); setUnitId(''); });
+    else if (mode === 'room' && room) { updateUnit(u => { u.rooms = u.rooms.filter(x => x.id !== room.id); }); setRoomId(''); }
+    else if (mode === 'unit' && unit) { const removedId = unit.id; update(s => { const f = s.floors.find(x => x.number === floorNo); f.units = f.units.filter(x => x.id !== removedId); }); setUnitId(''); }
   }
   function addCatalogItem() {
     const name = newGood.trim();
