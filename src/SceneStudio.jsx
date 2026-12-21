@@ -2,12 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Plus, Save, RotateCw, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Trash2, Upload, Building2, Layers, Sofa, TreePine, Road, Eye, CheckCircle2, LoaderCircle } from 'lucide-react';
-import { createDefaultScene, normalizeScene, GOODS_LIBRARY, ROOM_TYPES, roomSize } from './sceneSchema.js';
+import { Plus, Save, RotateCw, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Trash2, Upload, Building2, Layers, Sofa, TreePine, Eye, CheckCircle2 } from 'lucide-react';
+import { normalizeScene, ROOM_TYPES, roomSize } from './sceneSchema.js';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const makeId = prefix => `${prefix}-${globalThis.crypto?.randomUUID?.() || Date.now().toString(36)}`;
-const colorMaterial = (color, roughness=.78) => new THREE.MeshStandardMaterial({ color, roughness });
 const addBox = (parent, x,y,z,w,h,d,color, opacity=1) => {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color,roughness:.82,transparent:opacity<1,opacity}));
   mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; parent.add(mesh); return mesh;
@@ -50,22 +49,22 @@ export function ScenePreview({ scene, selected, onSelect, previewOnly=false }) {
     addBox(root,0,-.05,0,b.width,.3,b.depth,'#777f7a');
     for(let f=0;f<maxFloors;f++){
       const y=f*floorH+.2;
-      addBox(root,0,y,0,b.width,.18,b.depth,'#aab2ac');
-      addBox(root,0,y+floorH*.52,-b.depth/2,b.width,floorH*.92,.18,b.exteriorColor||'#d9d3c7');
-      addBox(root,-b.width/2,y+floorH*.52,0,.18,floorH*.92,b.depth,b.exteriorColor||'#d9d3c7');
-      addBox(root,b.width/2,y+floorH*.52,0,.18,floorH*.92,b.depth,b.exteriorColor||'#d9d3c7');
-      addBox(root,0,y+floorH*.52,b.depth/2,b.width,floorH*.92,.18,b.exteriorColor||'#d9d3c7');
+      addBox(root,0,y,0,b.width,.18,b.depth,'#aab2ac',.42);
+      addBox(root,0,y+floorH*.52,-b.depth/2,b.width,floorH*.92,.18,b.exteriorColor||'#d9d3c7',.34);
+      addBox(root,-b.width/2,y+floorH*.52,0,.18,floorH*.92,b.depth,b.exteriorColor||'#d9d3c7',.34);
+      addBox(root,b.width/2,y+floorH*.52,0,.18,floorH*.92,b.depth,b.exteriorColor||'#d9d3c7',.34);
+      addBox(root,0,y+floorH*.52,b.depth/2,b.width,floorH*.92,.18,b.exteriorColor||'#d9d3c7',.34);
       const floorData=scene.floors.find(x=>Number(x.number)===f+1);
       const windowCount=Math.max(3,Math.floor(b.width/3));for(let wi=0;wi<windowCount;wi++){const wx=-b.width/2+(wi+1)*b.width/(windowCount+1);addBox(root,wx,y+floorH*.57,-b.depth/2-.105,1.05,1.15,.045,'#8aa9a8',.82);addBox(root,wx,y+floorH*.57,b.depth/2+.105,1.05,1.15,.045,'#8aa9a8',.82);}
       for(const unit of floorData?.units||[]){
         const ug=new THREE.Group();ug.position.set(unit.x||0,y+.25,unit.z||0);ug.rotation.y=(unit.rotation||0)*Math.PI/180;ug.userData.pick={type:'unit',floor:f+1,id:unit.id};root.add(ug);clickable.push(ug);
         const uw=Math.min(18,Math.max(5,(unit.width||b.width/2.3))),ud=Math.min(16,Math.max(5,(unit.depth||b.depth/2.2)));
         addBox(ug,0,.04,0,uw,.08,ud,'#8e9e92');
-        if(selected?.mode==='unit'&&selected.floor===f+1&&selected.unitId===unit.id)root.add(new THREE.BoxHelper(ug,0xe4bd83));
+        if(selected?.mode==='unit'&&selected.floorNo===f+1&&selected.unitId===unit.id)root.add(new THREE.BoxHelper(ug,0xe4bd83));
         for(const room of unit.rooms||[]){
           const rg=new THREE.Group();rg.position.set(room.x||0,.12,room.z||0);rg.rotation.y=(room.rotation||0)*Math.PI/180;rg.userData.pick={type:'room',floor:f+1,unitId:unit.id,id:room.id};ug.add(rg);clickable.push(rg);
           addBox(rg,0,.03,0,room.width||3,.06,room.depth||3,'#c9c1b4');
-          if(selected?.mode==='room'&&selected.floor===f+1&&selected.unitId===unit.id&&selected.roomId===room.id)root.add(new THREE.BoxHelper(rg,0xe4bd83));
+          if(selected?.mode==='room'&&selected.floorNo===f+1&&selected.unitId===unit.id&&selected.roomId===room.id)root.add(new THREE.BoxHelper(rg,0xe4bd83));
           const wall='#d8d5ca',h=2.55,w=room.width||3,d=room.depth||3;
           addBox(rg,0,h/2,-d/2,w,h,.10,wall);addBox(rg,0,h/2,d/2,w,h,.10,wall);addBox(rg,-w/2,h/2,0,.10,h,d,wall);addBox(rg,w/2,h/2,0,.10,h,d,wall);
           for(const good of room.goods||[]){
@@ -74,7 +73,7 @@ export function ScenePreview({ scene, selected, onSelect, previewOnly=false }) {
             const gg=new THREE.Group();gg.position.set(good.x||0,.13,good.z||0);gg.rotation.y=(good.rotation||0)*Math.PI/180;gg.userData.pick={type:'good',floor:f+1,unitId:unit.id,roomId:room.id,id:good.id};rg.add(gg);clickable.push(gg);
             if(catalog.modelUrl){new GLTFLoader().load(catalog.modelUrl,gltf=>{gg.add(gltf.scene);gltf.scene.scale.setScalar(Math.min(3,Math.max(.2,gw/2)));},undefined,()=>addBox(gg,0,.4,0,gw,.8,gd,mat));}
             else addBox(gg,0,.42,0,gw,.84,gd,mat);
-            if(selected?.mode==='good'&&selected.floor===f+1&&selected.unitId===unit.id&&selected.roomId===room.id&&selected.goodId===good.id)root.add(new THREE.BoxHelper(gg,0xe4bd83));
+            if(selected?.mode==='good'&&selected.floorNo===f+1&&selected.unitId===unit.id&&selected.roomId===room.id&&selected.goodId===good.id)root.add(new THREE.BoxHelper(gg,0xe4bd83));
             addBox(gg,0,.88,0,.16,.08,.16,'#d7bd91');
           }
         }
