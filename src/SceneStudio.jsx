@@ -13,6 +13,59 @@ const addBox = (parent, x,y,z,w,h,d,color, opacity=1) => {
   mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; parent.add(mesh); return mesh;
 };
 
+function addCylinder(parent,x,y,z,radius,height,color,segments=16){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,height,segments),new THREE.MeshStandardMaterial({color,roughness:.7}));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+function addSphere(parent,x,y,z,sx,sy,sz,color){const mesh=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),new THREE.MeshStandardMaterial({color,roughness:.75}));mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+function drawFurniture(parent,kind,w,d,color){
+  const wood='#79583f',light='#d8c9b5',metal='#b4b8b5',cushion='#d2c4b2';
+  if(kind==='sofa'||kind==='sofa-l'){
+    addBox(parent,0,.31,0,w,.42,d,color);addBox(parent,0,.78,-d*.42,w,.68,.22,color);
+    addBox(parent,-w*.43,.58,0,.20,.55,d,color);addBox(parent,w*.43,.58,0,.20,.55,d,color);
+    for(let i=-1;i<=1;i++)addBox(parent,i*w*.23,.57,.02,w*.20,.12,d*.66,cushion);
+    if(kind==='sofa-l')addBox(parent,w*.34,.31,-d*.8,w*.34,.42,d*1.15,color);
+    return;
+  }
+  if(kind==='bed'){
+    addBox(parent,0,.24,0,w,.4,d,wood);addBox(parent,0,.49,0,w*.94,.22,d*.94,color);
+    addBox(parent,0,.85,-d*.44,w,.85,.14,wood);
+    addBox(parent,-w*.25,.65,-d*.29,w*.36,.16,d*.22,light);addBox(parent,w*.25,.65,-d*.29,w*.36,.16,d*.22,light);
+    addBox(parent,0,.61,d*.22,w*.9,.06,d*.30,cushion);return;
+  }
+  if(['table','dining','desk','counter'].includes(kind)){
+    const topY=kind==='counter'?.98:.78;addBox(parent,0,topY,0,w,.12,d,color||wood);
+    if(kind==='counter')addBox(parent,0,topY+.10,0,w*.98,.08,d*.96,'#e6e4dc');
+    else for(const x of [-1,1])for(const z of [-1,1])addBox(parent,x*w*.42,topY/2,z*d*.40,.08,topY,.08,wood);
+    return;
+  }
+  if(['console','wardrobe','fridge','vanity'].includes(kind)){
+    const height=kind==='wardrobe'?2.1:kind==='fridge'?1.85:kind==='vanity'?.85:.72;
+    addBox(parent,0,height/2,0,w,height,d,color||wood);
+    if(kind==='vanity')addBox(parent,0,height+.045,0,w*1.04,.09,d*1.04,'#e6e4dc');
+    if(kind==='wardrobe'||kind==='fridge'){
+      addBox(parent,0,height*.52,d/2+.012,.025,height*.78,.025,metal);
+      addBox(parent,-w*.18,height*.52,d/2+.035,.035,.10,.045,metal);addBox(parent,w*.18,height*.52,d/2+.035,.035,.10,.045,metal);
+    }
+    return;
+  }
+  if(kind==='toilet'){
+    addBox(parent,0,.24,0,w*.62,.46,d*.70,'#f0f0e9');addSphere(parent,0,.45,d*.05,w*.72,.20,d*.85,'#f6f5ee');addBox(parent,0,.70,-d*.32,w*.72,.58,.22,'#e4e7e2');return;
+  }
+  if(kind==='shower'){
+    const glass=new THREE.MeshStandardMaterial({color:'#9ac4c7',transparent:true,opacity:.36,roughness:.1});
+    const panel=new THREE.Mesh(new THREE.BoxGeometry(.045,2.05,d),glass);panel.position.set(w*.47,1.05,0);parent.add(panel);
+    addBox(parent,0,.05,0,w,.10,d,'#c7d2cf');addBox(parent,w*.46,1.05,0,.06,2.1,.06,metal);return;
+  }
+  if(kind==='plant'){
+    addCylinder(parent,0,.20,0,Math.min(w,d)*.34,.4,'#9e7755');addCylinder(parent,0,.76,0,.055,1.0,wood,10);
+    for(let i=0;i<7;i++){const a=i*2.399,rad=Math.min(w,d)*(.22+(i%2)*.08);addSphere(parent,Math.cos(a)*rad,1.04+(i%3)*.17,Math.sin(a)*rad,.34,.42,.30,i%2?'#4c8057':'#6a9a66');}
+    return;
+  }
+  if(kind==='lamp'){
+    addCylinder(parent,0,.08,0,Math.min(w,d)*.38,.16,metal);addCylinder(parent,0,.66,0,.035,1.15,metal,12);addSphere(parent,0,1.32,0,.35,.38,.35,'#e8d4a7');return;
+  }
+  if(kind==='rug'){addBox(parent,0,.035,0,w,.05,d,color||'#9a8070');return;}
+  addBox(parent,0,.42,0,w,.84,d,color||wood);
+}
+
 export function ScenePreview({ scene, selected, onSelect, previewOnly=false }) {
   const host=useRef(null), engine=useRef(null), pick=useRef(onSelect);
   useEffect(()=>{pick.current=onSelect;},[onSelect]);
@@ -70,8 +123,56 @@ export function ScenePreview({ scene, selected, onSelect, previewOnly=false }) {
           addBox(rg,0,h/2,-d/2,w,h,.10,wall);addBox(rg,0,h/2,d/2,w,h,.10,wall);addBox(rg,-w/2,h/2,0,.10,h,d,wall);addBox(rg,w/2,h/2,0,.10,h,d,wall);
           for(const good of room.goods||[]){
             const catalog=scene.goodsCatalog.find(x=>x.id===good.catalogId)||good;
-            const gw=Math.max(.2,Number(catalog.width)||.8),gd=Math.max(.2,Number(catalog.depth)||.8),mat=good.color||catalog.color||'#987b60';
+            const gw=Math.max(.2,Number(good.width)||Number(catalog.width)||.8),gd=Math.max(.2,Number(good.depth)||Number(catalog.depth)||.8),mat=good.color||catalog.color||'#987b60',kind=catalog.kind||'custom';
+
             const gg=new THREE.Group();gg.position.set(good.x||0,.13,good.z||0);gg.rotation.y=(good.rotation||0)*Math.PI/180;gg.userData.pick={type:'good',floor:f+1,unitId:unit.id,roomId:room.id,id:good.id};rg.add(gg);clickable.push(gg);
+            if(catalog.modelUrl){new GLTFLoader().load(catalog.modelUrl,gltf=>{const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());const scale=Math.min(gw/Math.max(size.x,.001),gd/Math.max(size.z,.001),2.8);model.scale.setScalar(scale);bounds.setFromObject(model);model.position.y-=bounds.min.y;gg.add(model);},undefined,()=>drawFurniture(gg,kind,gw,gd,mat));}
+            else drawFurniture(gg,kind,gw,gd,mat);
+            if(selected?.mode==='good'&&selected.floorNo===f+1&&selected.unitId===unit.id&&selected.roomId===room.id&&selected.goodId===good.id)root.add(new THREE.BoxHelper(gg,0xe4bd83));
+          }
+        }
+      }
+    }
+    if(env.road){const roadCount=Math.max(1,Math.min(8,Number(env.roadCount)||2)),roadWidth=Math.max(5,Math.min(20,Number(env.roadWidth)||8));for(let ri=0;ri<roadCount;ri++){const offset=Math.floor(ri/2)*18,side=Math.floor(ri/2)%2===0?1:-1,horizontal=ri%2===0;const rx=horizontal?0:side*(b.width/2+9+offset),rz=horizontal?side*(b.depth/2+9+offset):0;const rw=horizontal?env.radius*1.4:roadWidth,rd=horizontal?roadWidth:env.radius*1.4;addBox(envRoot,rx,-.1,rz,rw,.12,rd,'#555b5b');const markCount=Math.min(100,Math.floor(env.radius*1.4/8));for(let mi=0;mi<markCount;mi++){const along=-env.radius*.7+mi*8;addBox(envRoot,horizontal?along:rx,-.025,horizontal?rz:along,horizontal?.3:2.2,.025,horizontal?2.2:.3,'#eee3b8');}}}
+    if(env.pathways)addBox(envRoot,0,-.05,b.depth/2+3,b.width+10,.08,2.2,'#c5c1b5');
+    if(env.water)addBox(envRoot,b.width/2+12,-.03,-b.depth/2-8,14,.08,10,'#75aeb5');
+    const treeCount=Math.min(100,Math.max(0,Number(env.trees)||0));for(let i=0;i<treeCount;i++){const angle=i*2.399,rad=Math.max(b.width,b.depth)*.75+(i%4)*2,x=Math.cos(angle)*rad,z=Math.sin(angle)*rad;const trunk=addBox(envRoot,x,1,z,.32,2,.32,'#72533c');addBox(envRoot,x,2.6,z,1.7,1.8,1.7,i%2?'#52785b':'#668565');}
+    const lightCount=Math.min(80,Math.max(0,Number(env.streetLights)||0));for(let i=0;i<lightCount;i++){const side=i%4,offset=(Math.floor(i/4)-Math.floor(lightCount/8))*5,x=side===0?-b.width/2-6:side===1?b.width/2+6:offset,z=side===2?-b.depth/2-6:side===3?b.depth/2+6:offset;addBox(envRoot,x,2.5,z,.12,5,.12,'#343c3a');addBox(envRoot,x,5,z,.65,.12,.65,'#e6d3a1');}
+    e.root=root;
+  },[scene,selected]);
+  return <div ref={host} className="scene-studio-canvas"/>;
+}
+
+export default function SceneStudio({ property, onClose, onUpdated, notify }) {
+  const [scene,setScene]=useState(()=>{const value=normalizeScene(property.scene_config,property.category);if(/villa/i.test(property.category||'')&&property.scene_config?.editorStatus==='pending'&&value.floors[0]?.units[0]){value.floors[0].units[0].bhk=3;value.floors[0].units[0].width=12;value.floors[0].units[0].depth=16;value.floors[0].units[0].rooms=starterRooms(3);}return value;});
+  const [details,setDetails]=useState({name:property.name||'',slug:property.slug||'',category:property.category||'Apartment',city:property.city||'',summary:property.summary||'',price_from:property.price_from??'',featured:!!property.featured});
+  const [floorNo,setFloorNo]=useState(1),[unitId,setUnitId]=useState('A-101'),[roomId,setRoomId]=useState('room-living-101'),[goodId,setGoodId]=useState(null);
+  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[savedAt,setSavedAt]=useState('');
+  const [newGood,setNewGood]=useState(''),[uploading,setUploading]=useState(false);
+  const [mode,setMode]=useState('building');
+  const [copyFloor,setCopyFloor]=useState(1);\n  const [templates,setTemplates]=useState([]),[templateName,setTemplateName]=useState(''),[templateChoice,setTemplateChoice]=useState('');\n  const [listingStatus,setListingStatus]=useState(property.status||'draft');
+  useEffect(()=>{let live=true;fetch('/api/admin/assets').then(r=>r.ok?r.json():null).then(d=>{if(!live||!d?.assets)return;setScene(old=>{const known=new Set(old.goodsCatalog.map(x=>x.id));const shared=d.assets.filter(a=>!known.has(a.id)).map(a=>({id:a.id,name:a.name,category:a.category,kind:'custom',width:Number(a.width)||1.5,depth:Number(a.depth)||1.5,color:a.color||'#a58b70',modelUrl:a.model_url}));return shared.length?{...old,goodsCatalog:[...old.goodsCatalog,...shared]}:old;});}).catch(()=>{});return()=>{live=false;};},[]);
+  useEffect(()=>{let live=true;fetch('/api/admin/templates').then(r=>r.ok?r.json():null).then(d=>{if(live&&d?.templates)setTemplates(d.templates);}).catch(()=>{});return()=>{live=false;};},[]);\n  useEffect(()=>{if(scene.floors.length&&!scene.floors.some(f=>f.number===floorNo))setFloorNo(scene.floors[0].number);},[scene.floors,floorNo]);\n  const floor=scene.floors.find(f=>f.number===floorNo)||scene.floors[0];
+  const unit=floor?.units.find(u=>u.id===unitId)||floor?.units[0];
+  const room=unit?.rooms.find(r=>r.id===roomId)||unit?.rooms[0];
+  const good=room?.goods.find(g=>g.id===goodId);
+  const update=(recipe)=>setScene(old=>{const next=clone(old);recipe(next);return next;});
+  const floors=scene.floors;
+  const updateUnit=(fn)=>update(s=>{const f=s.floors.find(x=>x.number===floorNo);const u=f?.units.find(x=>x.id===unit?.id);if(u)fn(u);});
+  const updateRoom=(fn)=>update(s=>{const f=s.floors.find(x=>x.number===floorNo);const u=f?.units.find(x=>x.id===unit?.id);const r=u?.rooms.find(x=>x.id===room?.id);if(r)fn(r);});
+  const updateGood=(fn)=>updateRoom(r=>{const g=r.goods.find(x=>x.id===good?.id);if(g)fn(g);});
+  function addFloor(){if(scene.building.floors>=40)return;const number=scene.building.floors+1;update(s=>{s.building.floors=number;s.floors.push({number,name:`Floor ${number}`,units:[]});});setFloorNo(number);}
+  function addUnit(){const id=`F${floorNo}-${String((floor?.units.length||0)+1).padStart(2,'0')}`,bhk=details.category==='Villa'?3:2;update(s=>{const f=s.floors.find(x=>x.number===floorNo);f.units.push({id,name:`${details.category==='Villa'?'Villa':'Flat'} ${id}`,bhk,x:0,z:0,rotation:0,width:12,depth:bhk>=4?20:bhk>=3?16:14,rooms:starterRooms(bhk)});});setUnitId(id);setMode('unit');}\n  function addFromTemplate(){const saved=templates.find(t=>t.id===templateChoice);if(!saved||!floor)return;const layout=clone(saved.template_config||{}),id=`F${floorNo}-${String(floor.units.length+1).padStart(2,'0')}`;const next={id,name:saved.name,bhk:Number(layout.bhk)||2,x:0,z:0,rotation:0,width:Number(layout.width)||12,depth:Number(layout.depth)||14,rooms:(layout.rooms||[]).map(room=>({...room,id:makeId('room'),goods:(room.goods||[]).map(g=>({...g,id:makeId('good')}))}))};update(s=>s.floors.find(x=>x.number===floorNo).units.push(next));setUnitId(id);setMode('unit');notify(`${saved.name} added to floor ${floorNo}`);}\n  async function saveUnitTemplate(){if(!unit)return;const name=templateName.trim()||unit.name||`${unit.bhk} BHK layout`;setBusy(true);setError('');try{const template_config={bhk:unit.bhk,width:unit.width,depth:unit.depth,rooms:clone(unit.rooms||[])};const template_type=details.category==='Villa'?'villa':'flat';const response=await fetch('/api/admin/templates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,template_type,template_config})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not save layout template');setTemplates(current=>[data.template,...current]);setTemplateChoice(data.template.id);setTemplateName('');notify('Layout saved to shared template library');}catch(e){setError(e.message);}finally{setBusy(false);}}
+  function duplicateUnit(){if(!unit)return;const id=`F${floorNo}-${String((floor?.units.length||0)+1).padStart(2,'0')}`;const copy=clone(unit);copy.id=id;copy.name=`Copy of ${unit.name}`;copy.x=(copy.x||0)+2;copy.rooms=copy.rooms.map(r=>({...r,id:makeId('room'),goods:r.goods.map(g=>({...g,id:makeId('good')}))}));update(s=>s.floors.find(x=>x.number===floorNo).units.push(copy));setUnitId(id);}
+  function copyToFloor(){if(!unit||copyFloor===floorNo)return;const id=`F${copyFloor}-${String((scene.floors.find(f=>f.number===copyFloor)?.units.length||0)+1).padStart(2,'0')}`;const copy=clone(unit);copy.id=id;copy.name=`Copy of ${unit.name}`;copy.rooms=copy.rooms.map(r=>({...r,id:makeId('room'),goods:r.goods.map(g=>({...g,id:makeId('good')}))}));update(s=>s.floors.find(x=>x.number===copyFloor).units.push(copy));setFloorNo(copyFloor);setUnitId(id);notify(`Flat copied to floor ${copyFloor}`);}
+  function addRoom(){if(!unit)return;const name=ROOM_TYPES[(unit.rooms.length)%ROOM_TYPES.length],size=roomSize(name),id=makeId('room');updateUnit(u=>u.rooms.push({id,name,x:0,z:0,width:size.width,depth:size.depth,rotation:0,goods:[]}));setRoomId(id);setMode('room');}
+  function addGood(catalogId){if(!room)return;const item=scene.goodsCatalog.find(x=>x.id===catalogId);if(!item)return;const id=makeId('good');updateRoom(r=>r.goods.push({id,catalogId:item.id,name:item.name,x:0,z:0,rotation:0,color:item.color}));setGoodId(id);setMode('good');}
+  function move(dx,dz){if(mode==='unit'&&unit)updateUnit(u=>{u.x=(u.x||0)+dx;u.z=(u.z||0)+dz;});else if(mode==='room'&&room)updateRoom(r=>{r.x=(r.x||0)+dx;r.z=(r.z||0)+dz;});else if(mode==='good'&&good)updateGood(g=>{g.x=(g.x||0)+dx;g.z=(g.z||0)+dz;});else update(s=>{s.building.rotation=(s.building.rotation||0)+(dx||dz)*15;});}
+  function rotate(){if(mode==='unit'&&unit)updateUnit(u=>u.rotation=(u.rotation||0)+15);else if(mode==='room'&&room)updateRoom(r=>r.rotation=(r.rotation||0)+15);else if(mode==='good'&&good)updateGood(g=>g.rotation=(g.rotation||0)+15);else update(s=>s.building.rotation=(s.building.rotation||0)+15);}
+  function removeSelected(){if(mode==='good'&&good)updateRoom(r=>r.goods=r.goods.filter(x=>x.id!==good.id));else if(mode==='room'&&room)updateUnit(u=>u.rooms=u.rooms.filter(x=>x.id!==room.id));else if(mode==='unit'&&unit)update(s=>{const f=s.floors.find(x=>x.number===floorNo);f.units=f.units.filter(x=>x.id!==unit.id);});}
+  function addCatalogItem(){const name=newGood.trim();if(!name)return;const id=makeId('custom');update(s=>s.goodsCatalog.push({id,name,category:'Custom',kind:'custom',color:'#a58b70',width:1,depth:1}));setNewGood('');notify('New reusable item added to goods library');}
+  async function saveScene(publish=false){setBusy(true);setError('');try{const next=clone(scene);next.editorStatus='ready';const response=await fetch(`/api/properties/${property.id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...details,price_from:details.price_from===''?null:Number(details.price_from),scene_config:next,status:publish?'published':listingStatus})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not save scene');setScene(next);setListingStatus(data.property.status);onUpdated?.(data.property);setSavedAt(new Date().toLocaleTimeString());notify(publish?'3D property published':'3D scene saved');}catch(e){setError(e.message);}finally{setBusy(false);}}
+  async function uploadModel(file){if(!file)return;if(!file.name.toLowerCase().endsWith('.glb')){setError('Please upload a .glb model.');return;}if(file.size>50*1024*1024){setError('Model must be 50 MB or smaller.');return;}setUploading(true);setError('');try{const sign=await fetch('/api/admin/assets/sign',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fileName:file.name,contentType:'model/gltf-binary'})});const signed=await sign.json();if(!sign.ok)throw new Error(signed.error||'Could not prepare secure upload');const upload=await fetch(signed.signedUrl,{method:'PUT',headers:{'Content-Type':'model/gltf-binary','x-upsert':'false'},body:file});if(!upload.ok)throw new Error('Model upload failed');            const gg=new THREE.Group();gg.position.set(good.x||0,.13,good.z||0);gg.rotation.y=(good.rotation||0)*Math.PI/180;gg.userData.pick={type:'good',floor:f+1,unitId:unit.id,roomId:room.id,id:good.id};rg.add(gg);clickable.push(gg);
             if(catalog.modelUrl){new GLTFLoader().load(catalog.modelUrl,gltf=>{gg.add(gltf.scene);gltf.scene.scale.setScalar(Math.min(3,Math.max(.2,gw/2)));},undefined,()=>addBox(gg,0,.4,0,gw,.8,gd,mat));}
             else addBox(gg,0,.42,0,gw,.84,gd,mat);
             if(selected?.mode==='good'&&selected.floorNo===f+1&&selected.unitId===unit.id&&selected.roomId===room.id&&selected.goodId===good.id)root.add(new THREE.BoxHelper(gg,0xe4bd83));
