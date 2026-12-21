@@ -1,5 +1,5 @@
 import { db } from '../../server/db.js';
-import { requireUser, session } from '../../server/auth.js';
+import { requireUser, currentUser } from '../../server/auth.js';
 import { json, method, safeError, text } from '../../server/http.js';
 
 export default async function handler(req, res) {
@@ -7,12 +7,12 @@ export default async function handler(req, res) {
     const id = text(req.query?.id, 80);
     if (!id) return json(res, 400, { error: 'Property id is required.' });
     if (req.method === 'GET') {
-      const user = session(req);
+      const user = await currentUser(req);
       const admin = user?.role === 'admin';
       const rows = await db(`properties?select=*&id=eq.${encodeURIComponent(id)}${admin ? '' : '&status=eq.published'}&limit=1`);
       return rows.length ? json(res, 200, { property: rows[0] }) : json(res, 404, { error: 'Property not found.' });
     }
-    const user = requireUser(req, res, true);
+    const user = await requireUser(req, res, true);
     if (!user) return;
     if (req.method === 'PATCH') {
       const allowed = ['name','slug','category','city','summary','status','featured','price_from','specs','scene_config','media'];
