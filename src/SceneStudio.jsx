@@ -546,12 +546,23 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
     else if (mode === 'room' && room) { updateUnit(u => { u.rooms = u.rooms.filter(x => x.id !== room.id); }); setRoomId(''); }
     else if (mode === 'unit' && unit) { const removedId = unit.id; update(s => { const f = s.floors.find(x => x.number === floorNo); f.units = f.units.filter(x => x.id !== removedId); }); setUnitId(''); }
   }
-  function addCatalogItem() {
+  async function addCatalogItem() {
     const name = newGood.trim();
-    if (!name) return;
-    const id = makeId('custom');
-    update(s => s.goodsCatalog.push({ id, name, category: 'Custom', kind: 'custom', color: '#a58b70', width: 1, depth: 1 }));
-    setNewGood(''); notify('New reusable item added to goods library');
+    if (name.length < 2) { setError('Enter a goods name with at least two characters.'); return; }
+    setBusy(true); setError('');
+    try {
+      const response = await fetch('/api/admin/assets', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, category: 'Custom', kind: 'custom', width: 1, depth: 1, color: '#a58b70' })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not save this item to the shared goods library.');
+      const item = data.asset;
+      const asset = { id: item.id, name: item.name, category: item.category, kind: item.kind || 'custom', width: Number(item.width) || 1, depth: Number(item.depth) || 1, color: item.color || '#a58b70' };
+      update(s => { if (!s.goodsCatalog.some(x => x.id === asset.id)) s.goodsCatalog.push(asset); });
+      setNewGood(''); notify('Custom item saved to the shared goods library for all properties');
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
   }
   async function saveScene(publish = false) {
     setBusy(true); setError('');
@@ -694,7 +705,7 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
             <div className="studio-actions"><button className="btn" onClick={() => move(-.2, 0)}><ArrowLeft size={14}/></button><button className="btn" onClick={() => move(.2, 0)}><ArrowRight size={14}/></button><button className="btn" onClick={() => move(0, -.2)}><ArrowUp size={14}/></button><button className="btn" onClick={() => move(0, .2)}><ArrowDown size={14}/></button><button className="btn" onClick={rotate}><RotateCw size={14}/></button><button className="btn" onClick={duplicateGood}><Plus size={14}/> Duplicate item</button><button className="btn danger" onClick={removeSelected}><Trash2 size={14}/></button></div>
           </>}
           <label>Add custom goods name<input value={newGood} onChange={e => setNewGood(e.target.value)} placeholder="e.g. Marble temple"/></label>
-          <button className="btn" onClick={addCatalogItem}><Plus size={15}/> Add to reusable library</button>
+          <button className="btn" onClick={addCatalogItem} disabled={busy}><Plus size={15}/> Add to shared goods library</button>
           <label className="upload-drop"><Upload size={16}/> Import 3D good (.glb)<input type="file" accept=".glb,model/gltf-binary" disabled={uploading} onChange={e => uploadModel(e.target.files?.[0])}/>{uploading && 'Uploading…'}</label>
           <p className="tiny muted">Imported goods are shared between buildings and villas. They can be placed in any room or flat.</p>
         </div>}
