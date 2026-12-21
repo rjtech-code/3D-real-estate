@@ -12,6 +12,8 @@ export default async function handler(req, res) {
     if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 8 || !propertyId) {
       return json(res, 400, { error: 'Name, valid email, phone and property are required.' });
     }
+    const property = await db(`properties?select=id& id=eq.${encodeURIComponent(propertyId)}&status=eq.published&limit=1`.replace('& id=', '&id='));
+    if (!property.length) return json(res, 404, { error: 'This property is not available for inquiries.' });
     const user = session(req);
     const rows = await db('inquiries', { method: 'POST', body: JSON.stringify([{
       user_id: user?.id || null, property_id: propertyId, name, email, phone, message,
