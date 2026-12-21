@@ -59,3 +59,12 @@ alter table public.users enable row level security;
 alter table public.properties enable row level security;
 alter table public.inquiries enable row level security;
 alter table public.favorites enable row level security;
+
+
+-- Publicly readable 3D models; uploads are only issued through the admin-only signed URL API.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('property-assets', 'property-assets', true, 52428800, array['model/gltf-binary'])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
