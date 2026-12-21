@@ -1,6 +1,6 @@
-import { db } from '../_lib/db.js';
-import { json, method, safeError, text } from '../_lib/http.js';
-import { passwordHash, setSession } from '../_lib/auth.js';
+import { db } from '../../server/db.js';
+import { json, method, safeError, text } from '../../server/http.js';
+import { passwordHash, setSession } from '../../server/auth.js';
 
 export default async function handler(req, res) {
   if (!method(req, res, ['POST'])) return;
