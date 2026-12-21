@@ -19,7 +19,7 @@ Open the local URL printed by Vite (normally `http://localhost:5173`). Run `npm 
 - Netlify: use `npm run build`, publish `dist`. `netlify.toml` is included.
 - Any static web host: upload the generated `dist` directory. The included configuration assumes deployment at the site root.
 
-The npm registry must be reachable for the first dependency installation. Direct dependency versions are pinned; no lockfile or compiled build is supplied because installation was blocked in the authoring environment. See `QA.md` before presenting the demo to a client.
+The npm registry must be reachable for the first dependency installation. See `QA.md` for checks that remain outstanding and `BACKEND_SETUP.md` to configure the database and secure API. The React buyer/admin UI is being connected to the new backend in stages; do not treat the old local demo inventory or inquiry state as production records.
 
 ## Architecture and controls
 
@@ -49,12 +49,11 @@ The procedural model includes instanced concrete, glass, timber louvers, window 
 - Recharts inventory and revenue pipeline charts.
 - Reset Demo Data restores the seed inventory, lead examples, preferences and shortlist. Persistent browser state includes inventory, leads, shortlist, login simulation, filters, current drill-down stage, atmosphere, finish, furnishing and light/fan preferences. Modal visibility, animation state and exact camera orbit coordinates are transient. Open tabs receive browser storage events for updates; this is not multi-user or multi-device synchronisation.
 
-## Builder Admin demo login
+## Backend and account access
 
-Email: `admin@vultusgo.demo`  
-Password: `VultusGo123`
+See `BACKEND_SETUP.md` for Supabase setup, Vercel environment variables and one-time administrator bootstrap. Buyer registration always assigns the `buyer` role. Only an authenticated administrator can create or publish property records. Guests can browse the public catalogue without an account. Buyers cannot upload properties, 3D models or media.
 
-Open Builder Admin from the header or footer, and use One-click demo login or enter the visible credentials. This is only simulated authentication. Do not use actual customer information or deploy this as a secure production sales database. Data remains in browser localStorage and is accessible to that browser's users and scripts on the same origin.
+The current React sales inventory and sample lead dashboard still use local demonstration state; the live property APIs are available but the property catalogue and admin property editor are not yet fully integrated into the 3D showroom.
 
 ## Commercial assumptions
 
