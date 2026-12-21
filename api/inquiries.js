@@ -1,10 +1,16 @@
 import { db } from '../server/db.js';
 import { json, method, safeError, text } from '../server/http.js';
-import { currentUser } from '../server/auth.js';
+import { currentUser, requireUser } from '../server/auth.js';
 
 export default async function handler(req, res) {
-  if (!method(req, res, ['POST'])) return;
+  if (!method(req, res, ['GET', 'POST'])) return;
   try {
+    if (req.method === 'GET') {
+      const user = await requireUser(req, res, false);
+      if (!user) return;
+      const rows = await db(`inquiries?select=id,property_id,request_type,status,created_at,message,properties(name,slug)&user_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc`);
+      return json(res, 200, { inquiries: rows });
+    }
     const body = req.body || {};
     const name = text(body.name, 80), email = text(body.email, 254).toLowerCase();
     const phone = text(body.phone, 24), propertyId = text(body.property_id, 80);
