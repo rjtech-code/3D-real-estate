@@ -32,9 +32,10 @@ The endpoint creates or promotes that email to the admin role and signs in the b
 - `POST /api/properties` — admin-only create.
 - `GET/PATCH/DELETE /api/properties/:id` — public published detail; admin edit/archive/delete.
 - `GET/POST/DELETE /api/favorites` — signed-in buyer favourites.
+- `GET/PATCH /api/admin/inquiries` — administrator-only inquiry review and status updates.
 - `POST /api/inquiries` — guest or signed-in buyer inquiry.
 
-Property records reserve `specs`, `scene_config` and `media` as structured fields so the next editor integration can store building/floor/flat scene definitions and admin-managed model references. Uploading and editing 3D assets remains admin-only and will be connected to managed object storage in the asset-editor phase.
+Property records reserve `specs`, `scene_config` and `media` as structured fields so the next editor integration can store building/floor/flat scene definitions and admin-managed model references. No buyer upload route exists. Admin-only model and media storage plus the visual building/room/environment editor are the next implementation phase.
 
 ## Important deployment notes
 
