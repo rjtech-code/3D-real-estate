@@ -1,11 +1,11 @@
-import { db } from '../_lib/db.js';
-import { requireUser } from '../_lib/auth.js';
-import { json, method, safeError, text } from '../_lib/http.js';
+import { db } from '../../server/db.js';
+import { requireUser, session } from '../../server/auth.js';
+import { json, method, safeError, text } from '../../server/http.js';
 
 export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
-      const user = requireUser(req, res, false);
+      const user = session(req);
       const admin = user?.role === 'admin';
       const visibility = admin ? '' : '&status=eq.published';
       const rows = await db(`properties?select=*&order=featured.desc,created_at.desc${visibility}`);
