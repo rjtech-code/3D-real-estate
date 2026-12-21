@@ -30,5 +30,14 @@ Dependency resolution, `npm run build`, a real browser/WebGL session, rendered m
 
 - Geometry uses code-generated, textured, multi-part meshes, not external GLTF assets, professional BIM or photorealistic assets. Three BHK templates are reused across the inventory; exact room and facade dimensions are not certified.
 - Wall and closed-door collision is implemented. Furniture collision and full physics are not implemented. Room jumps are intentional transfers.
-- The browser data and admin credentials are demonstration-only. Secure authentication, shared server-side CRM, live property registration, payment and real appointment confirmation are explicitly out of scope for a frontend-only demo.
+- The original inventory, prices and sample leads remain demonstration data stored in browser localStorage. New server-side buyer/admin authentication and property/inquiry APIs are present, but the public multi-property 3D catalogue and admin visual editor are not yet integrated. Payment processing, legal property verification, email verification, password reset and rate limiting are not implemented.
 - Browser Print / Save PDF is used rather than a separate PDF generation backend. All commercial and legal data is fictional and illustrative.
+
+
+## Full-stack foundation added
+
+- Buyer registration and sign-in use server-side password hashing and signed HttpOnly sessions.
+- Buyer role is assigned by the server; buyers cannot create, publish, edit or delete properties and have no asset-upload endpoint.
+- Administrator bootstrap is protected by `ADMIN_BOOTSTRAP_TOKEN`; remove that environment variable after creating the first administrator.
+- Supabase tables and row-level security are defined in `database/schema.sql`; Vercel API configuration is documented in `BACKEND_SETUP.md`.
+- These APIs have not yet been exercised against a configured Supabase project or a live Vercel deployment. Do not represent them as production-verified.
