@@ -4,7 +4,7 @@ import { json, method, safeError, text } from '../../server/http.js';
 
 export default async function handler(req, res) {
   try {
-    const admin = requireUser(req, res, true);
+    const admin = await requireUser(req, res, true);
     if (!admin) return;
     if (req.method === 'GET') {
       const rows = await db('inquiries?select=*&order=created_at.desc');
