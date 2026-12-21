@@ -1,6 +1,6 @@
 # VultusGo — 3D Interactive Residences
 
-A frontend-only architectural real estate showroom and builder sales demonstration. The VultusGo name is used throughout. All tower, flat and interior geometry is generated in code; there are no remote assets, model downloads, API calls, image hotlinks or database requirements at runtime. This is a fictional development and not a registered or surveyed property.
+A Vite, React and Three.js real-estate showroom with a full-stack property-management foundation. The existing 72-flat tower remains a conceptual demo; administrators can create additional apartment, tower and villa projects, edit reusable 3D scenes, import shared GLB goods and publish buyer-facing 3D experiences. Buyer accounts can save published properties and send site-visit inquiries. This is a fictional development and not a registered or surveyed property.
 
 ## Quick start
 
@@ -15,11 +15,10 @@ Open the local URL printed by Vite (normally `http://localhost:5173`). Run `npm 
 
 ## Deployment
 
-- Vercel: import the repository, select Vite, use `npm run build` and publish `dist`. `vercel.json` is included.
-- Netlify: use `npm run build`, publish `dist`. `netlify.toml` is included.
-- Any static web host: upload the generated `dist` directory. The included configuration assumes deployment at the site root.
+- Vercel: use `npm run build`; Vercel serves the Vite SPA and the `api/` Node serverless functions. `vercel.json` includes `/admin` and `/account` SPA rewrites.
+- Static-only hosts can serve the demo showroom, but they do not run the backend API routes.
 
-The npm registry must be reachable for the first dependency installation. See `QA.md` for checks that remain outstanding and `BACKEND_SETUP.md` to configure the database and secure API. The React buyer/admin UI is being connected to the new backend in stages; do not treat the old local demo inventory or inquiry state as production records.
+The npm registry must be reachable for the first dependency installation. See `QA.md` for checks that remain outstanding and `BACKEND_SETUP.md` to configure the database and secure API. The public property carousel, buyer account route, admin route, 3D scene editor, shared goods library and live inquiry inbox are connected to the API. The original 72-flat sample inventory and its demo leads remain localStorage demonstration data.
 
 ## Architecture and controls
 
@@ -51,9 +50,13 @@ The procedural model includes instanced concrete, glass, timber louvers, window 
 
 ## Backend and account access
 
-See `BACKEND_SETUP.md` for Supabase setup, Vercel environment variables and one-time administrator bootstrap. Buyer registration always assigns the `buyer` role. Only an authenticated administrator can create or publish property records. Guests can browse the public catalogue without an account. Buyers cannot upload properties, 3D models or media.
+- `/` — public 3D showroom and property collection.
+- `/account` — buyer registration/sign-in, saved properties and sign-out.
+- `/admin` — private administrator sign-in, property projects, 3D editor, shared GLB library and live inquiries.
+- Buyers can browse without signing in, save favourites after sign-in and submit inquiries. Buyer accounts cannot create properties or upload models.
+- Only administrators can create, edit, publish and archive properties. The editor supports floors, flats, room templates, flat duplication/copy-to-floor, rotation, reusable furniture, imported GLB goods, and configurable surrounding roads, paths, grass, trees, water and lights.
 
-The current React sales inventory and sample lead dashboard still use local demonstration state; the live property APIs are available but the property catalogue and admin property editor are not yet fully integrated into the 3D showroom.
+See `BACKEND_SETUP.md` and `.env.example`. The current Vercel project has no Supabase environment variables configured yet, so backend APIs are not live until the database is provisioned, `database/schema.sql` is applied and the four server-only environment variables are added.
 
 ## Commercial assumptions
 
@@ -65,7 +68,13 @@ All prices, example customer names, availability, location, and RERA identifier 
 vultusgo/
   public/mark.svg
   src/
-    main.jsx       React interface, filters, modals, forms, admin, charts
+    main.jsx       Public showroom, account/admin routes and buyer experience
+    SceneStudio.jsx Admin 3D editor and reusable asset placement
+    sceneSchema.js Building, room and goods starter templates
+    PropertyShowcase.jsx Public property carousel and 3D viewer
+    PropertyManager.jsx Admin project manager
+    AccountPortal.jsx Buyer saved-property account
+    AdminInquiryManager.jsx Live admin inquiry inbox
     Scene.jsx      WebGL lifecycle, scene, lighting, picking, camera, movement
     models.js      Tower, grounds, cutaway, rooms, furnishings, instancing
     materials.js   Procedural Canvas maps and PBR materials
