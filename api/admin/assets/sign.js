@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { requireUser } from '../../../server/auth.js';
 import { json, method, safeError, text } from '../../../server/http.js';
 
@@ -12,7 +13,7 @@ export default async function handler(req, res) {
     const fileName = text(req.body?.fileName, 120).replace(/[^a-zA-Z0-9._-]/g, '-');
     const contentType = text(req.body?.contentType, 80);
     if (!fileName.toLowerCase().endsWith('.glb') || contentType !== 'model/gltf-binary') return json(res, 400, { error: 'Only binary GLB models are supported.' });
-    const path = `models/${user.id}/${crypto.randomUUID()}-${fileName}`;
+    const path = `models/${user.id}/${randomUUID()}-${fileName}`;
     const response = await fetch(`${base}/storage/v1/object/upload/sign/property-assets/${path.split('/').map(encodeURIComponent).join('/')}`, {
       method: 'POST',
       headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
