@@ -23,10 +23,6 @@ export default async function handler(req, res) {
       const rows = await db(`properties?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(patch) });
       return rows.length ? json(res, 200, { property: rows[0] }) : json(res, 404, { error: 'Property not found.' });
     }
-    if (req.method === 'DELETE') {
-      await db(`properties?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-      return json(res, 200, { success: true });
-    }
-    return method(req, res, ['GET','PATCH','DELETE']);
+    return method(req, res, ['GET','PATCH']);
   } catch (error) { return safeError(res, error); }
 }
