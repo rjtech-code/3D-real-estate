@@ -47,14 +47,20 @@ export function createDefaultScene() {
     assets: [],
   };
 }
-export function normalizeScene(value) {
+export function normalizeScene(value, category = '') {
   const base = createDefaultScene();
-  if (!value || typeof value !== 'object') return base;
+  if (!value || typeof value !== 'object') value = {};
+  const isVilla = /villa/i.test(category);
+  const building = { ...base.building, ...(value.building || {}) };
+  if (!value.building && isVilla) { building.floors = 1; building.width = 20; building.depth = 18; building.style = 'Modern villa'; }
+  const floorCount = Math.max(1, Math.min(40, Number(building.floors) || 1));
+  const floors = Array.isArray(value.floors) ? value.floors.map(f => ({ ...f, units: Array.isArray(f.units) ? f.units : [] })) : JSON.parse(JSON.stringify(base.floors));
+  for (let number = 1; number <= floorCount; number++) if (!floors.some(f => Number(f.number) === number)) floors.push({ number, name: number === 1 ? 'Ground floor' : `Floor ${number}`, units: [] });
   return {
     ...base, ...value,
-    building: { ...base.building, ...(value.building || {}) },
+    building,
     environment: { ...base.environment, ...(value.environment || {}) },
-    floors: Array.isArray(value.floors) ? value.floors : base.floors,
+    floors: floors.filter(f => Number(f.number) <= floorCount).sort((a,b)=>a.number-b.number),
     goodsCatalog: Array.isArray(value.goodsCatalog) ? value.goodsCatalog : base.goodsCatalog,
     assets: Array.isArray(value.assets) ? value.assets : [],
   };
