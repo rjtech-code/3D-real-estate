@@ -30,7 +30,7 @@ The endpoint creates or promotes that email to the admin role and signs in the b
 - `POST /api/auth/bootstrap-admin` — one-time protected first-admin bootstrap.
 - `GET /api/properties` — published catalogue for guests; admins receive drafts too.
 - `POST /api/properties` — admin-only create.
-- `GET/PATCH/DELETE /api/properties/:id` — public published detail; admin edit/archive/delete.
+- `GET/PATCH /api/properties/:id` — public published detail; admin edit/archive (records are not hard-deleted).
 - `GET/POST/DELETE /api/favorites` — signed-in buyer favourites.
 - `GET/PATCH /api/admin/inquiries` — administrator-only inquiry review and status updates.
 - `POST /api/inquiries` — guest or signed-in buyer inquiry.
