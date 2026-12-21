@@ -6,6 +6,12 @@ import { normalizeScene } from './sceneSchema.js';
 export default function PropertyShowcase({ user, onClose, onNeedLogin, notify }) {
   const [properties,setProperties]=useState([]),[index,setIndex]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(''),[viewing,setViewing]=useState(false),[favorites,setFavorites]=useState([]),[busy,setBusy]=useState(false),[sent,setSent]=useState(false);
   const active=properties[index];
+  const [selection,setSelection]=useState({mode:'building',floorNo:1,unitId:null,roomId:null,goodId:null});
+  const scene=useMemo(()=>active?normalizeScene(active.scene_config,active.category):null,[active]);
+  const selectedFloor=scene?.floors.find(f=>f.number===selection.floorNo)||scene?.floors[0];
+  const selectedUnit=selectedFloor?.units.find(u=>u.id===selection.unitId)||null;
+  const selectedRoom=selectedUnit?.rooms.find(r=>r.id===selection.roomId)||null;
+  useEffect(()=>{setSelection({mode:'building',floorNo:1,unitId:null,roomId:null,goodId:null});},[active?.id]);
   useEffect(()=>{let live=true;(async()=>{try{const r=await fetch('/api/properties');const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not load published properties');if(live)setProperties(d.properties||[]);}catch(e){if(live)setError(e.message);}finally{if(live)setLoading(false);}})();return()=>{live=false;};},[]);
   useEffect(()=>{if(!user)return;fetch('/api/favorites').then(r=>r.ok?r.json():null).then(d=>{if(d)setFavorites((d.favorites||[]).map(x=>x.property_id));}).catch(()=>{});},[user]);
   const ordered=useMemo(()=>properties,[properties]);
