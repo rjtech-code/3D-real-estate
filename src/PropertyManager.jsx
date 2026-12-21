@@ -1,5 +1,5 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
-import { Plus, RefreshCw, Archive, Building2, PencilRuler, Eye } from 'lucide-react';
+import { Plus, RefreshCw, Archive, Building2, PencilRuler } from 'lucide-react';
 const SceneStudio = lazy(() => import('./SceneStudio.jsx'));
 
 const blank = { name: '', slug: '', category: 'Apartment', city: 'Jaipur', summary: '', price_from: '', featured: false };
