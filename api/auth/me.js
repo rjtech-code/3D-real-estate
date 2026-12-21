@@ -1,5 +1,5 @@
-import { json, method } from '../_lib/http.js';
-import { session } from '../_lib/auth.js';
+import { json, method } from '../../server/http.js';
+import { session } from '../../server/auth.js';
 
 export default function handler(req, res) {
   if (!method(req, res, ['GET'])) return;
