@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Plus, RefreshCw, Archive, Building2 } from 'lucide-react';
+import { Plus, RefreshCw, Archive, Building2, PencilRuler, Eye } from 'lucide-react';
+import SceneStudio from './SceneStudio.jsx';
 
 const blank = { name: '', slug: '', category: 'Apartment', city: 'Jaipur', summary: '', price_from: '', featured: false };
 const slugify = value => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -11,6 +12,7 @@ export default function PropertyManager({ notify }) {
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState('');
+  const [editing, setEditing] = useState(null);
 
   async function load() {
     setLoading(true); setError('');
@@ -38,6 +40,7 @@ export default function PropertyManager({ notify }) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not create property.');
       setItems(current => [data.property, ...current]);
+      setEditing(data.property);
       setForm(blank); setShowForm(false); notify('Property draft created');
     } catch (err) { setError(err.message); }
     finally { setSaving(false); }
@@ -56,6 +59,8 @@ export default function PropertyManager({ notify }) {
       notify('Property archived');
     } catch (err) { setError(err.message); }
   }
+
+  if (editing) return <SceneStudio property={editing} onClose={() => { setEditing(null); load(); }} onUpdated={property => { setEditing(property); setItems(current => current.map(x => x.id === property.id ? property : x)); }} notify={notify}/>;
 
   return <section className="property-manager">
     <div className="table-tools">
@@ -82,7 +87,7 @@ export default function PropertyManager({ notify }) {
         <div className="property-icon"><Building2 size={20}/></div>
         <div className="property-info"><b>{item.name}</b><span>{item.category} · {item.city || 'Location pending'}</span><small>{item.summary || 'No description added'}</small></div>
         <div className="property-state"><b>{item.status}</b><small>{item.scene_config?.editorStatus === 'ready' ? '3D scene ready' : '3D scene pending'}</small></div>
-        {item.status !== 'archived' && <button className="icon-button" title="Archive property" onClick={() => archive(item)}><Archive size={16}/></button>}
+        {item.status !== 'archived' && <><button className="btn" onClick={() => setEditing(item)}><PencilRuler size={14}/> 3D editor</button><button className="icon-button" title="Archive property" onClick={() => archive(item)}><Archive size={16}/></button></>}
       </article>)}</div>}
     <p className="muted tiny">Buyers can never create property records or upload models. Only administrator accounts can access this manager.</p>
   </section>;
