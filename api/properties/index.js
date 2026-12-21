@@ -1,18 +1,18 @@
 import { db } from '../../server/db.js';
-import { requireUser, session } from '../../server/auth.js';
+import { requireUser, currentUser } from '../../server/auth.js';
 import { json, method, safeError, text } from '../../server/http.js';
 
 export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
-      const user = session(req);
+      const user = await currentUser(req);
       const admin = user?.role === 'admin';
       const visibility = admin ? '' : '&status=eq.published';
       const rows = await db(`properties?select=*&order=featured.desc,created_at.desc${visibility}`);
       return json(res, 200, { properties: rows });
     }
     if (req.method === 'POST') {
-      const user = requireUser(req, res, true);
+      const user = await requireUser(req, res, true);
       if (!user) return;
       const body = req.body || {};
       const name = text(body.name, 120);
