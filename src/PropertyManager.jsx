@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, RefreshCw, Archive, Building2, MapPin, IndianRupee } from 'lucide-react';
+import { Plus, RefreshCw, Archive, Building2 } from 'lucide-react';
 
 const blank = { name: '', slug: '', category: 'Apartment', city: 'Jaipur', summary: '', price_from: '', featured: false };
 const slugify = value => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
