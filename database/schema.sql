@@ -97,3 +97,4 @@ create table if not exists public.layout_templates (
 create index if not exists layout_templates_type_order on public.layout_templates(template_type, created_at desc);
 alter table public.layout_templates enable row level security;
 
+\nalter table public.asset_library alter column model_url drop not null;\nalter table public.asset_library add column if not exists kind text not null default 'custom';\n
