@@ -2,7 +2,7 @@
 
 ## Checks performed
 
-- The Vercel production build for commit `c0941aed7ba04f3b5883d2ab98fe33735fd21802` completed successfully and reached `READY`.
+- GitHub Actions run #12 on commit `0c5859c4301202efc98aea62c0965f4161f9d3a0` completed successfully: `npm ci`, `npm test` and `npm run build` all passed.\n- The Vercel production deployment still points to the earlier commit `c0941aed7ba04f3b5883d2ab98fe33735fd21802`; a new Vercel deployment could not be created because its daily deployment API quota was exhausted.
 - Vite transformed 1,957 modules and emitted separate chunks for the original 3D scene, property showcase, scene editor, buyer account and admin inquiry inbox.
 - The build reports a remaining chunk-size warning: the Three.js/OrbitControls chunk is about 539 kB minified (about 135 kB gzip) and the app entry chunk is about 605 kB minified (about 168 kB gzip).
 - The original dependency-free data tests were previously reported as 11/11 passing. They do not cover the new database APIs or visual editor.
@@ -46,4 +46,4 @@
 - Buyer role is assigned by the server; buyers cannot create, publish, edit or delete properties and have no asset-upload endpoint.
 - Administrator bootstrap is protected by `ADMIN_BOOTSTRAP_TOKEN`; remove that environment variable after creating the first administrator.
 - Supabase tables and row-level security are defined in `database/schema.sql`; Vercel API configuration is documented in `BACKEND_SETUP.md`.
-- These APIs have not yet been exercised against a configured Supabase project. The Vercel API deployment quota was exceeded during this work, so the latest GitHub commits have not yet been verified on a new Vercel deployment. Do not represent them as production-verified.
+- These APIs have not yet been exercised against a configured Supabase project. The Vercel project has zero environment variables configured and still serves the earlier deployment; the current code has passed GitHub Actions build/tests but has not yet been verified on a new Vercel deployment. Do not represent the backend as production-verified.
