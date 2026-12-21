@@ -1,5 +1,5 @@
-import { clearSession } from '../_lib/auth.js';
-import { json, method } from '../_lib/http.js';
+import { clearSession } from '../../server/auth.js';
+import { json, method } from '../../server/http.js';
 
 export default function handler(req, res) {
   if (!method(req, res, ['POST'])) return;
