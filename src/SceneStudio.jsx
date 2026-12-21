@@ -293,6 +293,30 @@ export function ScenePreview({ scene, selected, onSelect, previewOnly = false })
       }
     }
     if (env.water) addBox(envRoot, width / 2 + 12, -.03, -depth / 2 - 8, 14, .08, 10, '#75aeb5');
+    if (env.garden) {
+      addBox(envRoot, -width / 2 - 10, -.08, 0, 8, .06, depth + 18, '#6f9a69');
+      addBox(envRoot, width / 2 + 10, -.08, 0, 8, .06, depth + 18, '#6f9a69');
+      for (let i = 0; i < 12; i++) {
+        const x = -width / 2 - 10 + (i % 2) * 3, z = -depth / 2 - 7 + Math.floor(i / 2) * 2.5;
+        addSphere(envRoot, x, .38, z, .34, .38, .34, i % 2 ? '#c88c83' : '#d6bb78');
+      }
+    }
+    const parking = Math.max(0, Math.min(60, Number(env.parkingSpaces) || 0));
+    for (let i = 0; i < parking; i++) {
+      const col = i % 10, row = Math.floor(i / 10);
+      const x = -width / 2 + col * 2.7 + 1.35, z = depth / 2 + 7 + row * 3.2;
+      addBox(envRoot, x, -.005, z, 2.35, .018, .055, '#eee9d9');
+      addBox(envRoot, x, -.005, z + 2.7, 2.35, .018, .055, '#eee9d9');
+      addBox(envRoot, x - 1.15, -.005, z + 1.35, .055, .018, 2.7, '#eee9d9');
+      addBox(envRoot, x + 1.15, -.005, z + 1.35, .055, .018, 2.7, '#eee9d9');
+    }
+    if (env.boundaryWall) {
+      const wallColor = '#9b9b91', wallY = .75;
+      addBox(envRoot, 0, wallY, -depth / 2 - 15, width + 30, 1.5, .25, wallColor);
+      addBox(envRoot, 0, wallY, depth / 2 + 15, width + 30, 1.5, .25, wallColor);
+      addBox(envRoot, -width / 2 - 15, wallY, 0, .25, 1.5, depth + 30, wallColor);
+      addBox(envRoot, width / 2 + 15, wallY, 0, .25, 1.5, depth + 30, wallColor);
+    }
     const treeCount = Math.min(100, Math.max(0, Number(env.trees) || 0));
     for (let i = 0; i < treeCount; i++) {
       const angle = i * 2.399, rad = Math.max(width, depth) * .75 + (i % 4) * 2, x = Math.cos(angle) * rad, z = Math.sin(angle) * rad;
@@ -623,7 +647,7 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
           <label>Road width (m)<input type="number" min="5" max="20" value={scene.environment.roadWidth || 8} onChange={e => update(s => { s.environment.roadWidth = +e.target.value; })}/></label>
           <label className="checkline"><input type="checkbox" checked={scene.environment.road} onChange={e => update(s => { s.environment.road = e.target.checked; })}/> Add roads and lane markings</label>
           <label className="checkline"><input type="checkbox" checked={scene.environment.pathways} onChange={e => update(s => { s.environment.pathways = e.target.checked; })}/> Add footpaths</label>
-          <label className="checkline"><input type="checkbox" checked={scene.environment.water} onChange={e => update(s => { s.environment.water = e.target.checked; })}/> Add water feature</label>
+          <label>Parking spaces<input type="number" min="0" max="60" value={scene.environment.parkingSpaces ?? 8} onChange={e => update(s => { s.environment.parkingSpaces = +e.target.value; })}/></label>\n          <label className="checkline"><input type="checkbox" checked={scene.environment.garden} onChange={e => update(s => { s.environment.garden = e.target.checked; })}/> Add landscaped garden beds</label>\n          <label className="checkline"><input type="checkbox" checked={scene.environment.boundaryWall} onChange={e => update(s => { s.environment.boundaryWall = e.target.checked; })}/> Add compound boundary wall</label>\n          <label className="checkline"><input type="checkbox" checked={scene.environment.water} onChange={e => update(s => { s.environment.water = e.target.checked; })}/> Add water feature</label>
           <p className="tiny muted">Ground, roads, trees, paths, streetlights and water are saved with the property.</p>
         </div>}
         {error && <p className="error" role="alert">{error}</p>}
