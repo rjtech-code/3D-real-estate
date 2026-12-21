@@ -29,18 +29,18 @@ The endpoint creates or promotes that email to the admin role and signs in the b
 - `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
 - `POST /api/auth/bootstrap-admin` — one-time protected first-admin bootstrap.
 - `GET /api/properties` — published catalogue for guests; admins receive drafts too.
-- `POST /api/properties` — admin-only create.
+- `POST /api/properties` — admin-only create.\n- `GET/POST /api/admin/assets` — administrator-only shared GLB goods library.\n- `POST /api/admin/assets/sign` — administrator-only signed upload URL for GLB models.
 - `GET/PATCH /api/properties/:id` — public published detail; admin edit/archive (records are not hard-deleted).
 - `GET/POST/DELETE /api/favorites` — signed-in buyer favourites.
 - `GET/PATCH /api/admin/inquiries` — administrator-only inquiry review and status updates.
 - `POST /api/inquiries` — guest or signed-in buyer inquiry.
 
-Property records reserve `specs`, `scene_config` and `media` as structured fields so the next editor integration can store building/floor/flat scene definitions and admin-managed model references. No buyer upload route exists. Admin-only model and media storage plus the visual building/room/environment editor are the next implementation phase.
+The administrator 3D editor stores building dimensions, floors, flats, room layouts, room and flat rotations, furniture placement, environment radius, roads, footpaths, trees, water features and street lights in `scene_config`. Flats can be duplicated and copied to another floor. The reusable goods library includes built-in furniture plus admin-imported GLB models. Uploaded models are stored in the public-read `property-assets` bucket; only signed upload URLs issued to admins can write. Buyers have no upload route.
 
 ## Important deployment notes
 
 - This repository is still a Vite SPA. Deploy on Vercel with the existing build settings; the `api/` directory is deployed as Node serverless functions.
 - For local API testing use `vercel dev`, not only `npm run dev` (Vite alone does not execute Vercel functions).
-- The public React UI has not yet been wired to these endpoints. Until that integration is completed, the current showroom's demo localStorage flows remain demo-only and must not be treated as live customer records.
+- The public React UI now includes a published-property carousel, individual 3D scene viewer, buyer favourites and live site-visit inquiries. The original 72-flat showroom remains a separate conceptual demo with localStorage-based sample inventory.
 - Use Supabase server-side service role only. The API intentionally never accepts a role from buyer registration.
 - Before production launch, add rate limiting / CAPTCHA to registration and inquiries, email verification and password reset, audit logs, backups, and a storage bucket with admin-only upload policies.
