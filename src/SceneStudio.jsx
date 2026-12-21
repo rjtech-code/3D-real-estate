@@ -611,7 +611,7 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
     if (file.size > 50 * 1024 * 1024) { setError('Model must be 50 MB or smaller.'); return; }
     setUploading(true); setError('');
     try {
-      const sign = await fetch('/api/admin/assets/sign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fileName: file.name, contentType: 'model/gltf-binary' }) });
+      const sign = await fetch('/api/admin/assets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'sign', fileName: file.name, contentType: 'model/gltf-binary' }) });
       const signed = await sign.json();
       if (!sign.ok) throw new Error(signed.error || 'Could not prepare secure upload');
       const upload = await fetch(signed.signedUrl, { method: 'PUT', headers: { 'Content-Type': 'model/gltf-binary' }, body: file });
