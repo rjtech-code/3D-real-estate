@@ -13,7 +13,9 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const propertyId = text(req.body?.property_id, 80);
       if (!propertyId) return json(res, 400, { error: 'Property id is required.' });
-      const property = await db(`properties?select=id&id=eq.${encodeURIComponent(propertyId)}&status=eq.published&limit=1`);\n      if (!property.length) return json(res, 404, { error: 'Published property not found.' });\n      const rows = await db('favorites', { method: 'POST', body: JSON.stringify([{ user_id: user.id, property_id: propertyId }]) });
+      const property = await db(`properties?select=id&id=eq.${encodeURIComponent(propertyId)}&status=eq.published&limit=1`);
+      if (!property.length) return json(res, 404, { error: 'Published property not found.' });
+      const rows = await db('favorites', { method: 'POST', body: JSON.stringify([{ user_id: user.id, property_id: propertyId }]) });
       return json(res, 201, { favorite: rows[0] });
     }
     if (req.method === 'DELETE') {
