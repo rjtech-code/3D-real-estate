@@ -13,6 +13,6 @@ export default async function handler(req, res) {
     const expected = Buffer.from(user.password_hash, 'hex');
     if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return json(res, 401, { error: 'Email or password is incorrect.' });
     setSession(res, user);
-    return json(res, 200, { user: { id: user.id, email: user.email, role: user.role } });
+    return json(res, 200, { user: { id: user.id, name: user.name, email: user.email, role: user.role } });
   } catch (error) { return safeError(res, error); }
 }
