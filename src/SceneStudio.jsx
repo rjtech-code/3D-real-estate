@@ -401,7 +401,7 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
     const bhk = details.category === 'Villa' ? 3 : 2;
     update(s => s.floors.find(x => x.number === floorNo).units.push({
       id, name: (details.category === 'Villa' ? 'Villa ' : 'Flat ') + id, bhk, x: 0, z: 0, rotation: 0,
-      width: 12, depth: bhk >= 4 ? 20 : bhk >= 3 ? 16 : 14, rooms: starterRooms(bhk)
+      width: 12, depth: bhk >= 3 ? 20 : 18, rooms: starterRooms(bhk)
     }));
     setUnitId(id); setMode('unit');
   }
@@ -647,7 +647,10 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
           <label>Road width (m)<input type="number" min="5" max="20" value={scene.environment.roadWidth || 8} onChange={e => update(s => { s.environment.roadWidth = +e.target.value; })}/></label>
           <label className="checkline"><input type="checkbox" checked={scene.environment.road} onChange={e => update(s => { s.environment.road = e.target.checked; })}/> Add roads and lane markings</label>
           <label className="checkline"><input type="checkbox" checked={scene.environment.pathways} onChange={e => update(s => { s.environment.pathways = e.target.checked; })}/> Add footpaths</label>
-          <label>Parking spaces<input type="number" min="0" max="60" value={scene.environment.parkingSpaces ?? 8} onChange={e => update(s => { s.environment.parkingSpaces = +e.target.value; })}/></label>\n          <label className="checkline"><input type="checkbox" checked={scene.environment.garden} onChange={e => update(s => { s.environment.garden = e.target.checked; })}/> Add landscaped garden beds</label>\n          <label className="checkline"><input type="checkbox" checked={scene.environment.boundaryWall} onChange={e => update(s => { s.environment.boundaryWall = e.target.checked; })}/> Add compound boundary wall</label>\n          <label className="checkline"><input type="checkbox" checked={scene.environment.water} onChange={e => update(s => { s.environment.water = e.target.checked; })}/> Add water feature</label>
+          <label>Parking spaces<input type="number" min="0" max="60" value={scene.environment.parkingSpaces ?? 8} onChange={e => update(s => { s.environment.parkingSpaces = +e.target.value; })}/></label>
+          <label className="checkline"><input type="checkbox" checked={scene.environment.garden} onChange={e => update(s => { s.environment.garden = e.target.checked; })}/> Add landscaped garden beds</label>
+          <label className="checkline"><input type="checkbox" checked={scene.environment.boundaryWall} onChange={e => update(s => { s.environment.boundaryWall = e.target.checked; })}/> Add compound boundary wall</label>
+          <label className="checkline"><input type="checkbox" checked={scene.environment.water} onChange={e => update(s => { s.environment.water = e.target.checked; })}/> Add water feature</label>
           <p className="tiny muted">Ground, roads, trees, paths, streetlights and water are saved with the property.</p>
         </div>}
         {error && <p className="error" role="alert">{error}</p>}
