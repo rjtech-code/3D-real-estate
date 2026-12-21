@@ -74,7 +74,8 @@ create table if not exists public.asset_library (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   category text not null default 'Imported model',
-  model_url text not null unique,
+  model_url text unique,
+  kind text not null default 'custom',
   width numeric(7,2) not null default 1.5,
   depth numeric(7,2) not null default 1.5,
   color text not null default '#a58b70',
@@ -97,4 +98,6 @@ create table if not exists public.layout_templates (
 create index if not exists layout_templates_type_order on public.layout_templates(template_type, created_at desc);
 alter table public.layout_templates enable row level security;
 
-\nalter table public.asset_library alter column model_url drop not null;\nalter table public.asset_library add column if not exists kind text not null default 'custom';\n
+
+alter table public.asset_library alter column model_url drop not null;
+alter table public.asset_library add column if not exists kind text not null default 'custom';
