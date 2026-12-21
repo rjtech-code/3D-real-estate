@@ -9,7 +9,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const makeId = prefix => `${prefix}-${globalThis.crypto?.randomUUID?.() || Date.now().toString(36)}`;
 function starterRooms(bhk){const names=['Living room','Kitchen','Bathroom','Master bedroom',...Array.from({length:Math.max(0,bhk-1)},(_,i)=>`Bedroom ${i+2}`),'Balcony'];const positions=[[-3,-4],[3,-4],[3,-.3],[-3,3],...[...Array(Math.max(0,bhk-1))].map((_,i)=>[3,3+i*3.5]),[-3,6]];return names.map((name,i)=>{const size=roomSize(name==='Master bedroom'?'Master bedroom':name==='Living room'?'Living room':name==='Kitchen'?'Kitchen':name==='Bathroom'?'Bathroom':name==='Balcony'?'Balcony':'Bedroom');const goods=name==='Living room'?[{catalogId:'sofa-3-seat',name:'3-seat sofa',x:0,z:.6,color:'#8c7664'}]:name==='Master bedroom'?[{catalogId:'bed-queen',name:'Queen bed',x:0,z:0,color:'#d4c2aa'}]:name==='Kitchen'?[{catalogId:'kitchen-counter',name:'Kitchen counter',x:0,z:-.8,color:'#b8b7ad'}]:[];return{id:makeId('room'),name,x:positions[i]?.[0]||0,z:positions[i]?.[1]||0,width:size.width,depth:size.depth,rotation:0,goods:goods.map(g=>({...g,id:makeId('good'),rotation:0}))};});}
 const addBox = (parent, x,y,z,w,h,d,color, opacity=1) => {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color,roughness:.82,transparent:opacity<1,opacity}));
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color,roughness:.82,transparent:opacity<1,opacity,depthWrite:opacity>=1}));
   mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; parent.add(mesh); return mesh;
 };
 
