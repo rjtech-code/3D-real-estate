@@ -1,6 +1,6 @@
-import { db } from './_lib/db.js';
-import { requireUser } from './_lib/auth.js';
-import { json, method, safeError, text } from './_lib/http.js';
+import { db } from '../server/db.js';
+import { requireUser } from '../server/auth.js';
+import { json, method, safeError, text } from '../server/http.js';
 
 export default async function handler(req, res) {
   try {
