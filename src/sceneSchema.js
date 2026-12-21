@@ -36,7 +36,7 @@ export function createDefaultScene() {
     version: 1,
     editorStatus: 'draft',
     building: { floors: 4, width: 28, depth: 22, floorHeight: 3.2, rotation: 0, style: 'Contemporary', exteriorColor: '#d9d3c7' },
-    environment: { radius: 100, ground: 'grass', road: true, trees: 18, streetLights: 12, pathways: true, water: false },
+    environment: { radius: 100, ground: 'grass', road: true, roadCount: 2, roadWidth: 8, trees: 18, streetLights: 12, pathways: true, water: false, boundaryWall: true, garden: true, parkingSpaces: 8 },
     floors: [{ number: 1, name: 'Ground floor', units: [{ id: 'A-101', name: 'Flat A-101', bhk: 2, x: -6, z: 0, rotation: 0, rooms: [
       { id: 'room-living-101', name: 'Living room', x: -1.8, z: -1.2, width: 5.2, depth: 4.2, rotation: 0, goods: [{ id:'good-sofa-101', catalogId:'sofa-3-seat', name:'3-seat sofa', x:-.2, z:.55, rotation:0, color:'#8c7664' },{ id:'good-table-101', catalogId:'coffee-table', name:'Coffee table', x:-.1, z:-.5, rotation:0, color:'#79583d' }] },
       { id: 'room-bedroom-101', name: 'Master bedroom', x: 3.1, z: -1.2, width: 4.2, depth: 4, rotation: 0, goods: [{ id:'good-bed-101', catalogId:'bed-queen', name:'Queen bed', x:0, z:0, rotation:0, color:'#d4c2aa' }] },
