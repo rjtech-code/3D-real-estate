@@ -68,3 +68,18 @@ on conflict (id) do update set
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
+
+
+create table if not exists public.asset_library (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  category text not null default 'Imported model',
+  model_url text not null unique,
+  width numeric(7,2) not null default 1.5,
+  depth numeric(7,2) not null default 1.5,
+  color text not null default '#a58b70',
+  created_by uuid references public.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists asset_library_created_order on public.asset_library(created_at desc);
+alter table public.asset_library enable row level security;
