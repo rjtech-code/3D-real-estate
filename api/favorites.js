@@ -4,7 +4,7 @@ import { json, method, safeError, text } from '../server/http.js';
 
 export default async function handler(req, res) {
   try {
-    const user = requireUser(req, res, false);
+    const user = await requireUser(req, res, false);
     if (!user) return;
     if (req.method === 'GET') {
       const rows = await db(`favorites?select=property_id,created_at&user_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc`);
