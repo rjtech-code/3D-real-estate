@@ -96,3 +96,15 @@ create table if not exists public.layout_templates (
 );
 create index if not exists layout_templates_type_order on public.layout_templates(template_type, created_at desc);
 alter table public.layout_templates enable row level security;
+
+
+create table if not exists public.scene_templates (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  template_type text not null check (template_type in ('flat','room')),
+  data jsonb not null,
+  created_by uuid references public.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists scene_templates_type_order on public.scene_templates(template_type, created_at desc);
+alter table public.scene_templates enable row level security;
