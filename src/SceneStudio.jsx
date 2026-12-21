@@ -363,8 +363,8 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
       setScene(old => {
         const known = new Set(old.goodsCatalog.map(x => x.id));
         const shared = d.assets.filter(a => !known.has(a.id)).map(a => ({
-          id: a.id, name: a.name, category: a.category, kind: 'custom', width: Number(a.width) || 1.5,
-          depth: Number(a.depth) || 1.5, color: a.color || '#a58b70', modelUrl: a.model_url
+          id: a.id, name: a.name, category: a.category, kind: a.kind || 'custom', width: Number(a.width) || 1.5,
+          depth: Number(a.depth) || 1.5, color: a.color || '#a58b70', modelUrl: a.model_url || undefined
         }));
         return shared.length ? { ...old, goodsCatalog: [...old.goodsCatalog, ...shared] } : old;
       });
@@ -450,6 +450,32 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
     const next = { ...layout, x: 0, z: 0, rotation: 0, width: Number(layout.width) || 12, depth: Number(layout.depth) || 14, bhk: Number(layout.bhk) || 2, rooms: (layout.rooms || []).map(r => hydrateRoom(r)) }; next.id = id; next.name = saved.name;
     addToFloor(floorNo, next);
     setMode('unit'); notify(saved.name + ' added to floor ' + floorNo);
+  }
+  function addRoomFromTemplate() {
+    const saved = templates.find(item => item.id === templateChoice && item.template_type === 'room');
+    if (!saved || !unit) return;
+    const copy = clone(saved.template_config || {});
+    const id = makeId('room');
+    const next = { ...copy, id, goods: (copy.goods || []).map(g => ({ ...g, id: makeId('good') })) };
+    updateUnit(current => current.rooms.push(next));
+    setRoomId(id); setMode('room'); notify(saved.name + ' added to ' + unit.name);
+  }
+  async function saveRoomTemplate() {
+    if (!room) return;
+    const name = templateName.trim() || room.name || 'Room layout';
+    setBusy(true); setError('');
+    try {
+      const response = await fetch('/api/admin/templates', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, template_type: 'room', template_config: clone(room) })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not save room template');
+      setTemplates(current => [data.template, ...current]);
+      setTemplateChoice(data.template.id); setTemplateName('');
+      notify('Room saved to shared template library');
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
   }
   async function saveUnitTemplate() {
     if (!unit || !unit.rooms?.length) return;
@@ -677,6 +703,14 @@ export default function SceneStudio({ property, onClose, onUpdated, notify }) {
           <label>Flat<select value={unit?.id || ''} onChange={e => setUnitId(e.target.value)}>{(floor?.units || []).map(u => <option key={u.id} value={u.id}>{u.name || u.id}</option>)}</select></label>
           <button className="btn gold" onClick={addRoom} disabled={!unit}><Plus size={15}/> Add room</button>
           {unit && <label>Room<select value={room?.id || ''} onChange={e => setRoomId(e.target.value)}>{unit.rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
+          <div className="studio-template-tools">
+            <label>Saved room layouts<select value={templates.some(t => t.id === templateChoice && t.template_type === 'room') ? templateChoice : ''} onChange={e => setTemplateChoice(e.target.value)}><option value="">Choose a shared room…</option>{templates.filter(t => t.template_type === 'room').map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+            <button className="btn" disabled={!templates.some(t => t.id === templateChoice && t.template_type === 'room')} onClick={addRoomFromTemplate}><Plus size={14}/> Add saved room</button>
+            {room && <>
+              <label>Save current room as<input value={templateName} onChange={e => setTemplateName(e.target.value)} placeholder={room.name}/></label>
+              <button className="btn" disabled={busy} onClick={saveRoomTemplate}><Save size={14}/> Save room template</button>
+            </>}
+          </div>
           {room && <>
             <label>Room name<input value={room.name} onChange={e => updateRoom(r => { r.name = e.target.value; })}/></label>
             <label>Width (m)<input type="number" min="1.5" max="25" step=".1" value={room.width} onChange={e => updateRoom(r => { r.width = +e.target.value; })}/></label>
