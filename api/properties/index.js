@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       const payload = {
         name, slug, category: text(body.category, 40) || 'Apartment',
         city: text(body.city, 80), summary: text(body.summary, 500),
-        status: ['draft', 'published', 'archived'].includes(body.status) ? body.status : 'draft',
+        status: 'draft',
         featured: body.featured === true,
         price_from: body.price_from !== null && body.price_from !== '' && Number.isFinite(Number(body.price_from)) ? Number(body.price_from) : null,
         specs: body.specs && typeof body.specs === 'object' ? body.specs : {},
