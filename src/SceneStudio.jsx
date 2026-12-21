@@ -90,7 +90,8 @@ export function ScenePreview({ scene, selected, onSelect, previewOnly=false }) {
 }
 
 export default function SceneStudio({ property, onClose, onUpdated, notify }) {
-  const [scene,setScene]=useState(()=>normalizeScene(property.scene_config, property.category));\n  const [details,setDetails]=useState({name:property.name||'',slug:property.slug||'',category:property.category||'Apartment',city:property.city||'',summary:property.summary||'',price_from:property.price_from??'',featured:!!property.featured});
+  const [scene,setScene]=useState(()=>normalizeScene(property.scene_config, property.category));
+  const [details,setDetails]=useState({name:property.name||'',slug:property.slug||'',category:property.category||'Apartment',city:property.city||'',summary:property.summary||'',price_from:property.price_from??'',featured:!!property.featured});
   const [floorNo,setFloorNo]=useState(1),[unitId,setUnitId]=useState('A-101'),[roomId,setRoomId]=useState('room-living-101'),[goodId,setGoodId]=useState(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[savedAt,setSavedAt]=useState('');
   const [newGood,setNewGood]=useState(''),[uploading,setUploading]=useState(false);
