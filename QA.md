@@ -1,16 +1,20 @@
 # VultusGo — verification and acceptance checklist
 
-## Checks performed in the authoring environment
+## Checks performed
 
-- Node.js v22.16.0: JavaScript syntax checks for the data, model and material modules.
-- TypeScript JavaScript/JSX parser (`tsc --allowJs --checkJs false --jsx react-jsx --noEmit --noResolve --skipLibCheck src/*.jsx src/*.js`): no reported syntax diagnostics. This is a parser check, not a type check or dependency-resolution/build check.
-- `npm test`: 11/11 dependency-free tests passed. Checks cover 72 unique units, exact mix on each floor, itemised pricing, zero/positive-rate EMI, filters and counts, persistence/reset, plan bounds and bedroom counts, wall collision, non-overlapping rows, keyboard/touch movement, budget range and open/closed door passages.
-- Offline npm install: failed with ENOTCACHED, because dependencies are not cached.
-- Normal npm install: failed with EAI_AGAIN for registry.npmjs.org, because the environment could not resolve the npm registry.
+- The Vercel production build for commit `c0941aed7ba04f3b5883d2ab98fe33735fd21802` completed successfully and reached `READY`.
+- Vite transformed 1,957 modules and emitted separate chunks for the original 3D scene, property showcase, scene editor, buyer account and admin inquiry inbox.
+- The build reports a remaining chunk-size warning: the Three.js/OrbitControls chunk is about 539 kB minified (about 135 kB gzip) and the app entry chunk is about 605 kB minified (about 168 kB gzip).
+- The original dependency-free data tests were previously reported as 11/11 passing. They do not cover the new database APIs or visual editor.
+- The repository now includes dedicated `/admin` and `/account` routes, public property carousel/viewer, administrator scene editor, shared GLB asset library, buyer favourites and inquiry management.
 
-## Not verified here
+## Not yet verified
 
-Dependency resolution, `npm run build`, a real browser/WebGL session, rendered model appearance, responsive layout, all browser interactions and frame-rate profiling were not executed. No screenshots, successful browser runs, compiled `dist` directory or 60 FPS benchmark have been fabricated. The package is a complete source implementation prepared for static deployment, but not certified production-ready until the checks below pass on a target device. Architectural realism is procedural and conceptual rather than a photorealistic scanned or professionally surveyed model.
+- The Vercel project currently has no environment variables configured. Supabase database/storage operations, registration, login, publishing, favourites, inquiries and model uploads are therefore not live yet.
+- `database/schema.sql` has not been applied to a Supabase project, and the one-time administrator has not been bootstrapped.
+- No authenticated browser session, real Supabase request, storage upload, buyer inquiry, or administrator publish flow has been exercised.
+- No full browser/WebGL interaction, mobile device test, accessibility audit or frame-rate profiling has been performed. A successful Vercel build verifies compilation and deployment, not the visual correctness of every 3D interaction.
+- The current production deployment was built from the latest code at the time of the check. Later documentation-only commits may trigger a fresh deployment.
 
 ## Browser acceptance checklist (run after npm install)
 
@@ -28,11 +32,13 @@ Dependency resolution, `npm run build`, a real browser/WebGL session, rendered m
 
 ## Known scope choices
 
-- Geometry uses code-generated, textured, multi-part meshes, not external GLTF assets, professional BIM or photorealistic assets. Three BHK templates are reused across the inventory; exact room and facade dimensions are not certified.
-- Wall and closed-door collision is implemented. Furniture collision and full physics are not implemented. Room jumps are intentional transfers.
-- The original inventory, prices and sample leads remain demonstration data stored in browser localStorage. New server-side buyer/admin authentication and property/inquiry APIs are present, but the public multi-property 3D catalogue and admin visual editor are not yet integrated. Payment processing, legal property verification, email verification, password reset and rate limiting are not implemented.
-- Browser Print / Save PDF is used rather than a separate PDF generation backend. All commercial and legal data is fictional and illustrative.
-
+- The original 72-flat tower, its sample prices and demo leads remain conceptual/localStorage demonstration data. They are separate from the new database-backed property catalogue.
+- The new 3D editor stores procedural building/floor/flat/room layouts, reusable goods, rotations, placements and site environment settings. Imported GLB goods are stored in the shared admin asset library and can be reused in property scenes.
+- The property viewer is procedural Three.js geometry and GLB goods, not a full BIM/CAD authoring suite. Structural engineering, surveyed measurements, building-code validation, automatic floor-plan drafting and professional photorealistic rendering are not implemented.
+- Room and flat movement is currently controlled through position fields and directional controls; freehand drag-and-drop transform handles are not yet implemented.
+- Roads, pathways, ground, trees, water and street lights are generated procedurally from editor settings. Detailed road spline drawing, terrain sculpting and editable landscape meshes remain future enhancements.
+- Payment processing, legal property verification, email verification, password reset, rate limiting/CAPTCHA, audit logging and automated backup/restore are not implemented.
+- Browser Print / Save PDF is used rather than a separate PDF generation backend. All original demo commercial/legal data remains fictional and illustrative.
 
 ## Full-stack foundation added
 
