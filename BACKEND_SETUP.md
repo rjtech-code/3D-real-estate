@@ -8,6 +8,8 @@ Create a Supabase project, open SQL Editor and run `database/schema.sql`.
 
 ## 2. Configure Vercel environment variables
 
+The Vercel project currently has no backend environment variables configured. The frontend deploys, but database-backed registration, login, property publishing, favourites, inquiries and GLB uploads will return a configuration error until these values are added and the SQL schema is applied.
+
 Set these for Production and Preview:
 
 - `SUPABASE_URL`: project URL, e.g. `https://PROJECT.supabase.co`
@@ -29,7 +31,11 @@ The endpoint creates or promotes that email to the admin role and signs in the b
 - `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
 - `POST /api/auth/bootstrap-admin` — one-time protected first-admin bootstrap.
 - `GET /api/properties` — published catalogue for guests; admins receive drafts too.
-- `POST /api/properties` — admin-only create.\n- `GET/POST /api/admin/assets` — administrator-only shared GLB goods library.\n- `POST /api/admin/assets/sign` — administrator-only signed upload URL for GLB models.
+- `POST /api/properties` — admin-only create.
+- `GET/POST /api/admin/assets` — administrator-only shared GLB goods library.
+- `POST /api/admin/assets/sign` — administrator-only signed upload URL for GLB models.
+- `GET/POST /api/admin/assets` — administrator-only shared GLB goods library.
+- `POST /api/admin/assets/sign` — administrator-only signed upload URL for GLB models.
 - `GET/PATCH /api/properties/:id` — public published detail; admin edit/archive (records are not hard-deleted).
 - `GET/POST/DELETE /api/favorites` — signed-in buyer favourites.
 - `GET/PATCH /api/admin/inquiries` — administrator-only inquiry review and status updates.
@@ -43,4 +49,5 @@ The administrator 3D editor stores building dimensions, floors, flats, room layo
 - For local API testing use `vercel dev`, not only `npm run dev` (Vite alone does not execute Vercel functions).
 - The public React UI now includes a published-property carousel, individual 3D scene viewer, buyer favourites and live site-visit inquiries. The original 72-flat showroom remains a separate conceptual demo with localStorage-based sample inventory.
 - Use Supabase server-side service role only. The API intentionally never accepts a role from buyer registration.
-- Before production launch, add rate limiting / CAPTCHA to registration and inquiries, email verification and password reset, audit logs, backups, and a storage bucket with admin-only upload policies.
+- The `property-assets` bucket is public-read so published models can render for buyers; writes are only issued through the administrator-only signed-upload API. Never expose the Supabase service-role key in browser code.
+- Before production launch, add rate limiting / CAPTCHA to registration and inquiries, email verification and password reset, audit logs, database backups, model moderation and a recovery process for orphaned uploads.
